@@ -1,42 +1,177 @@
 import 'package:flutter/material.dart';
+import 'package:lums/services/supabase_client.dart';
+import 'package:lums/pages/auth/login_page.dart';
+
 import 'user_management.dart';
 import 'application_management.dart';
 import 'reports_page.dart';
 
 class SuperAdminDashboard extends StatefulWidget {
-  const SuperAdminDashboard({Key? key}) : super(key: key);
+  const SuperAdminDashboard({super.key});
 
   @override
-  State<SuperAdminDashboard> createState() => _SuperAdminDashboardState();
+  State<SuperAdminDashboard> createState() =>
+      _SuperAdminDashboardState();
 }
 
 class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
 
-  int totalUsers = 450;
-  int totalApplications = 780;
-  int approvedCount = 520;
-  int pendingCount = 180;
-  int rejectedCount = 80;
+  String name = "";
+  String role = "";
+
+  int totalUsers = 0; // only students
+  int totalApplications = 0;
+  int approvedCount = 0;
+  int pendingCount = 0;
+  int rejectedCount = 0;
+
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  /// 🔥 LOAD EVERYTHING
+  Future<void> loadData() async {
+    try {
+      final user = SupabaseConfig.client.auth.currentUser;
+
+      if (user == null) return;
+
+      /// 🔹 GET PROFILE
+      final profile = await SupabaseConfig.client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .single();
+
+      name = profile['name'] ?? '';
+      role = profile['role'] ?? '';
+
+      /// 🚨 SECURITY CHECK
+      if (role != 'super_admin') {
+        setState(() => loading = false);
+        return;
+      }
+
+      /// 👤 ONLY STUDENTS
+      final students = await SupabaseConfig.client
+          .from('profiles')
+          .select('id')
+          .eq('role', 'student');
+
+      totalUsers = students.length;
+
+      /// 🔥 FETCH ALL APPLICATION TABLES
+      final gallery = await SupabaseConfig.client
+          .from('gallery_bookings')
+          .select('dept_status, super_admin_status');
+
+      final bus = await SupabaseConfig.client
+          .from('bus_bookings')
+          .select('dept_status, super_admin_status');
+
+      final exam = await SupabaseConfig.client
+          .from('makeup_exams')
+          .select('dept_status, super_admin_status');
+
+      final payment = await SupabaseConfig.client
+          .from('partial_payments')
+          .select('dept_status, super_admin_status');
+
+      /// 🔗 COMBINE ALL
+      final allApps = [
+        ...gallery,
+        ...bus,
+        ...exam,
+        ...payment,
+      ];
+
+      /// 🎯 FILTER: ONLY dept approved
+      final filteredApps = allApps.where(
+        (e) => e['dept_status'] == 'approved',
+      ).toList();
+
+      totalApplications = filteredApps.length;
+
+      approvedCount = filteredApps
+          .where((e) => e['super_admin_status'] == 'approved')
+          .length;
+
+      pendingCount = filteredApps
+          .where((e) => e['super_admin_status'] == 'pending')
+          .length;
+
+      rejectedCount = filteredApps
+          .where((e) => e['super_admin_status'] == 'rejected')
+          .length;
+
+    } catch (e) {
+      print("ERROR: $e");
+    }
+
+    if (mounted) setState(() => loading = false);
+  }
+
+  /// 🔥 LOGOUT
+  Future<void> logout() async {
+    await SupabaseConfig.client.auth.signOut();
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+
+    if (loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    /// 🚨 BLOCK NON SUPER ADMIN
+    if (role != 'super_admin') {
+      return const Scaffold(
+        body: Center(child: Text("Access Denied")),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
+
       appBar: AppBar(
-        title: const Text("Super Admin Control Panel"),
+        title: Text("Super Admin - $name"),
         backgroundColor: Colors.black87,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: loadData,
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: logout,
+          )
+        ],
       ),
-      drawer: _buildDrawer(context),
+
+      drawer: _buildDrawer(),
+
       body: Padding(
         padding: const EdgeInsets.all(20),
+
         child: Column(
           children: [
 
-            /// STATISTICS ROW
+            /// 📊 STATISTICS
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _statCard("Total Users", totalUsers, Colors.blue),
+                _statCard("Students", totalUsers, Colors.blue),
                 _statCard("Applications", totalApplications, Colors.indigo),
                 _statCard("Approved", approvedCount, Colors.green),
                 _statCard("Pending", pendingCount, Colors.orange),
@@ -46,7 +181,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
 
             const SizedBox(height: 30),
 
-            /// CONTROL MODULES
+            /// 📦 MODULES
             Expanded(
               child: GridView.count(
                 crossAxisCount: 2,
@@ -55,7 +190,6 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                 children: [
 
                   _controlCard(
-                    context,
                     "User Management",
                     Icons.people,
                     Colors.blueGrey,
@@ -63,21 +197,18 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                   ),
 
                   _controlCard(
-                    context,
-                    "Application Control",
-                    Icons.assignment,
-                    Colors.deepPurple,
+                    "Final Approval",
+                    Icons.verified,
+                    Colors.green,
                     const ApplicationManagementPage(),
                   ),
 
                   _controlCard(
-                    context,
-                    "Reports & Analytics",
+                    "Reports",
                     Icons.bar_chart,
                     Colors.teal,
                     const ReportsPage(),
                   ),
-
                 ],
               ),
             ),
@@ -95,13 +226,15 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Text(value.toString(),
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: color)),
+              Text(
+                value.toString(),
+                style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: color),
+              ),
               const SizedBox(height: 8),
-              Text(title)
+              Text(title),
             ],
           ),
         ),
@@ -109,8 +242,8 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
     );
   }
 
-  Widget _controlCard(BuildContext context, String title,
-      IconData icon, Color color, Widget page) {
+  Widget _controlCard(
+      String title, IconData icon, Color color, Widget page) {
     return InkWell(
       onTap: () {
         Navigator.push(
@@ -130,10 +263,12 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
               children: [
                 Icon(icon, size: 40, color: Colors.white),
                 const SizedBox(height: 10),
-                Text(title,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -142,14 +277,34 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
     );
   }
 
-  Widget _buildDrawer(BuildContext context) {
+  Widget _buildDrawer() {
     return Drawer(
       child: ListView(
-        children: const [
+        children: [
           DrawerHeader(
-            decoration: BoxDecoration(color: Colors.black87),
-            child: Text("Super Admin Panel",
-                style: TextStyle(color: Colors.white, fontSize: 20)),
+            decoration: const BoxDecoration(color: Colors.black87),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 18)),
+                const SizedBox(height: 5),
+                Text(role,
+                    style: const TextStyle(color: Colors.white70)),
+              ],
+            ),
+          ),
+
+          const ListTile(
+            leading: Icon(Icons.dashboard),
+            title: Text("Dashboard"),
+          ),
+
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text("Logout"),
+            onTap: logout,
           ),
         ],
       ),

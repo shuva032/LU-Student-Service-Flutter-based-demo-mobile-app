@@ -2,78 +2,111 @@ import 'package:flutter/material.dart';
 import 'package:lums/services/supabase_client.dart';
 
 const LinearGradient darkGradient = LinearGradient(
-  //const improves performance by making it immutable
   colors: [
-    // cannot chaged after created
     Color(0xFF0F2027),
     Color(0xFF203A43),
     Color(0xFF2C5364),
   ],
-  begin: Alignment.topLeft, //Controls gradient direction
+  begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
 
-class RegisterPage extends StatefulWidget {         //User input is dynamically,Form validation changes state,Loading indicator updates UI
-  const RegisterPage({super.key});                  //helps Flutter efficiently rebuild widgets
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
 
   @override
-  State<RegisterPage> createState() => _RegisterPageState(); //makes the class private
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  final _formKey = GlobalKey<FormState>();             //Form widget validation,Allows calling validate() on all fields at once
-  final name = TextEditingController();                //final → variable cannot be reassigned
+  final _formKey = GlobalKey<FormState>();
+  final name = TextEditingController();
   final email = TextEditingController();
-  final password = TextEditingController();            // Read user input,Control text field values
+  final password = TextEditingController();
   final confirm = TextEditingController();
-  bool loading = false;                                // control-Button enable/disable,Circular progress indicator
+  bool loading = false;
 
-  //  REGEX
-  final RegExp nameRegex = RegExp(r'^[a-zA-Z ]{4,}$',); //.* means match any character, any number of times (including zero times).
-  final RegExp emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',); //+ one or more times,cannot be empty,()group
-  final RegExp passwordRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$',); //?= → Positive lookahead,.* → Any characters, any length
+  final RegExp nameRegex = RegExp(r'^[a-zA-Z ]{4,}$');
+  final RegExp emailRegex =
+      RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+  final RegExp passwordRegex =
+      RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$');
 
-  //  REGISTER
-  Future<void> register() async {//
+  Future<void> register() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => loading = true); //“Something changed, rebuild the UI”
+    setState(() => loading = true);
 
     try {
       final res = await SupabaseConfig.client.auth.signUp(
-        //await pauses execution until response comes
         email: email.text.trim(),
-        password: password.text
-            .trim(), //Takes user email and removes extra spaces
+        password: password.text.trim(),
       );
 
+      if (res.user == null) {
+        throw Exception("User not created");
+      }
+
+      final userId = res.user!.id;
+
+      // 🔥 Insert into PROFILES (IMPORTANT - required by your DB)
       await SupabaseConfig.client.from('profiles').insert({
-        'id': res.user!.id, //Links Supabase Auth user ID to profile table
+        'id': userId,
         'name': name.text.trim(),
+        'email': email.text.trim(),
+        'role': 'student',
+      });
+
+      // 🔥 Insert into STUDENTS (optional but recommended)
+      await SupabaseConfig.client.from('students').insert({
+        'id': userId,
+        'full_name': name.text.trim(),
         'email': email.text.trim(),
       });
 
+      // 🔥 If email confirmation is enabled
+      if (res.session == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Check your email to confirm account"),
+          ),
+        );
+        Navigator.pop(context);
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Registration successful")),
+      );
+
       Navigator.pop(context);
+
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: $e")),
+      );
     } finally {
-      setState(
-        () => loading = false,
-      ); //something in this widget’s state has changed, please rebuild the UI with the new values.
+      setState(() => loading = false);
     }
   }
 
-  // UI
-  @override // StatefulWidget’s build method
+  @override
+  void dispose() {
+    name.dispose();
+    email.dispose();
+    password.dispose();
+    confirm.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: darkGradient),
         child: Column(
           children: [
-            const Spacer(), //Flexible empty space,Pushes card towards center vertically
+            const Spacer(),
 
             Card(
               color: Colors.black.withOpacity(0.35),
@@ -84,9 +117,8 @@ class _RegisterPageState extends State<RegisterPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Form(
-                  key: _formKey, //Connects the form fields to _formKey
+                  key: _formKey,
                   child: Column(
-                    //Enables validation for all fields
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Image.asset(
@@ -94,8 +126,8 @@ class _RegisterPageState extends State<RegisterPage> {
                         width: 250,
                         height: 200,
                       ),
-
                       const SizedBox(height: 16),
+
                       const Text(
                         "Create Account",
                         style: TextStyle(
@@ -104,72 +136,44 @@ class _RegisterPageState extends State<RegisterPage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       const SizedBox(height: 24),
 
-                      _input(
-                        //_input() → Reusable TextFormField widget
-                        name,
-                        "Full Name",
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return "Full Name required";
-                          }
-                          if (!nameRegex.hasMatch(v)) {
-                            return "Enter a valid name (min 4 letters)";
-                          }
-                          return null;
-                        },
-                      ),
+                      _input(name, "Full Name", validator: (v) {
+                        if (v == null || v.isEmpty) return "Full Name required";
+                        if (!nameRegex.hasMatch(v)) return "Invalid name";
+                        return null;
+                      }),
 
                       const SizedBox(height: 12),
 
-                      _input(
-                        email,
-                        "Email",
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return "Email required";
-                          }
-                          if (!emailRegex.hasMatch(v)) {
-                            return "Enter a valid email";
-                          }
-                          return null;
-                        },
-                      ),
+                      _input(email, "Email", validator: (v) {
+                        if (v == null || v.isEmpty) return "Email required";
+                        if (!emailRegex.hasMatch(v)) return "Invalid email";
+                        return null;
+                      }),
 
                       const SizedBox(height: 12),
 
-                      _input(
-                        password,
-                        "Password",
-                        obscure: true,
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return "Password required";
-                          }
-                          if (!passwordRegex.hasMatch(v)) {
-                            return "Password must be 8+ chars, upper, lower, number & symbol";
-                          }
-                          return null;
-                        },
-                      ),
+                      _input(password, "Password",
+                          obscure: true, validator: (v) {
+                        if (v == null || v.isEmpty) return "Password required";
+                        if (!passwordRegex.hasMatch(v)) return "Weak password";
+                        return null;
+                      }),
 
                       const SizedBox(height: 12),
 
-                      _input(
-                        confirm,
-                        "Confirm Password",
-                        obscure: true,
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return "Confirm password required";
-                          }
-                          if (v != password.text) {
-                            return "Passwords do not match";
-                          }
-                          return null;
-                        },
-                      ),
+                      _input(confirm, "Confirm Password",
+                          obscure: true, validator: (v) {
+                        if (v == null || v.isEmpty) {
+                          return "Confirm password required";
+                        }
+                        if (v != password.text) {
+                          return "Passwords do not match";
+                        }
+                        return null;
+                      }),
 
                       const SizedBox(height: 25),
 
@@ -207,14 +211,9 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  // INPUT FIELD
-  Widget _input(
-    //one reusable widget and call it multiple times.
-    TextEditingController ctrl,
-    String label, {
-    bool obscure = false, //For password hiding
-    String? Function(String?)? validator,
-  }) {
+  Widget _input(TextEditingController ctrl, String label,
+      {bool obscure = false,
+      String? Function(String?)? validator}) {
     return TextFormField(
       controller: ctrl,
       obscureText: obscure,

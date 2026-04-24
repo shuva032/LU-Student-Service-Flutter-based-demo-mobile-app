@@ -1,3 +1,5 @@
+// lib/pages/startpage/welcome_page.dart
+
 import 'package:flutter/material.dart';
 
 class BecomePage extends StatelessWidget {

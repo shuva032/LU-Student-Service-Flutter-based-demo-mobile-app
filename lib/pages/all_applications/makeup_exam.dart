@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lums/services/supabase_client.dart';
 
 class MakeupExamPage extends StatefulWidget {
-  const MakeupExamPage({Key? key}) : super(key: key);
+  const MakeupExamPage({super.key});
 
   @override
   State<MakeupExamPage> createState() => _MakeupExamPageState();
@@ -10,145 +11,200 @@ class MakeupExamPage extends StatefulWidget {
 class _MakeupExamPageState extends State<MakeupExamPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController idController = TextEditingController();
-  final TextEditingController departmentController = TextEditingController();
-  final TextEditingController semesterController = TextEditingController();
-  final TextEditingController courseCodeController = TextEditingController();
-  final TextEditingController courseTitleController = TextEditingController();
-  final TextEditingController reasonController = TextEditingController();
+  String name = "";
+  String department = "";
+
+  final idController = TextEditingController();
+  final semesterController = TextEditingController();
+  final courseCodeController = TextEditingController();
+  final courseTitleController = TextEditingController();
+  final reasonController = TextEditingController();
 
   DateTime? missedExamDate;
-  String status = "Pending";
 
-  Future<void> _pickMissedExamDate() async {
+  bool loading = false;
+  bool pageLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadUser();
+  }
+
+  /// 👤 LOAD USER
+  Future<void> loadUser() async {
+    try {
+      final user = SupabaseConfig.client.auth.currentUser;
+      if (user == null) return;
+
+      final data = await SupabaseConfig.client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .single();
+
+      name = data['name'] ?? '';
+      department = (data['department'] ?? '').toString();
+
+    } catch (e) {
+      _showError("Failed to load profile");
+    }
+
+    setState(() => pageLoading = false);
+  }
+
+  /// 📅 DATE PICKER
+  Future<void> pickDate() async {
     DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: DateTime.now().subtract(const Duration(days: 1)),
       firstDate: DateTime(2020),
-      lastDate: DateTime(2030),
+      lastDate: DateTime.now(),
     );
 
     if (picked != null) {
-      setState(() {
-        missedExamDate = picked;
-      });
+      setState(() => missedExamDate = picked);
     }
   }
 
-  void _submitApplication() {
-    if (_formKey.currentState!.validate() && missedExamDate != null) {
-      setState(() {
-        status = "Sent to Department Head (Pending Approval)";
-      });
+  /// 🚀 SUBMIT
+  Future<void> submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (missedExamDate == null) {
+      _showError("Please select missed exam date");
+      return;
+    }
+
+    setState(() => loading = true);
+
+    try {
+      final user = SupabaseConfig.client.auth.currentUser;
+      if (user == null) throw Exception("User not logged in");
+
+      final payload = {
+        'user_id': user.id,
+        'name': name,
+        'student_id': idController.text.trim(),
+        'department': department,
+
+        'semester': semesterController.text.trim(),
+        'course_code': courseCodeController.text.trim(),
+        'course_title': courseTitleController.text.trim(),
+
+        'missed_exam_date': missedExamDate!.toIso8601String(),
+
+        'reason': reasonController.text.trim(),
+
+        'dept_status': 'pending',
+        'super_admin_status': 'pending',
+        'created_at': DateTime.now().toIso8601String(),
+      };
+
+      await SupabaseConfig.client
+          .from('makeup_exams')
+          .insert(payload);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Makeup Exam Application Submitted Successfully!"),
+          content: Text("Submitted successfully"),
           backgroundColor: Colors.green,
         ),
       );
 
-      // TODO:
-      // Save to Supabase / Firebase
-      // Trigger HOD approval workflow
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please complete all fields including exam date"),
-          backgroundColor: Colors.red,
-        ),
-      );
+      clearForm();
+
+    } catch (e) {
+      _showError(e.toString());
     }
+
+    setState(() => loading = false);
+  }
+
+  void clearForm() {
+    idController.clear();
+    semesterController.clear();
+    courseCodeController.clear();
+    courseTitleController.clear();
+    reasonController.clear();
+    missedExamDate = null;
+  }
+
+  void _showError(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg)),
+    );
+  }
+
+  @override
+  void dispose() {
+    idController.dispose();
+    semesterController.dispose();
+    courseCodeController.dispose();
+    courseTitleController.dispose();
+    reasonController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (pageLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
+
       appBar: AppBar(
-        title: const Text("Makeup Exam Application"),
-        centerTitle: true,
+        title: const Text("Makeup Exam"),
         backgroundColor: Colors.deepPurple,
-        elevation: 0,
       ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
+
         child: Card(
           elevation: 6,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
+
           child: Padding(
             padding: const EdgeInsets.all(20),
+
             child: Form(
               key: _formKey,
+
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+
                 children: [
 
-                  const Text(
-                    "Student Information",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.deepPurple,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-
-                  _buildTextField("Full Name", nameController),
-                  _buildTextField("Student ID", idController),
-                  _buildTextField("Department", departmentController),
-                  _buildTextField("Semester", semesterController),
+                  Text("Name: $name"),
+                  Text("Department: $department"),
 
                   const SizedBox(height: 20),
 
-                  const Text(
-                    "Exam Information",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.deepPurple,
-                    ),
-                  ),
-                  const SizedBox(height: 15),
+                  _field("Student ID", idController),
+                  _field("Semester", semesterController),
 
-                  _buildTextField("Course Code", courseCodeController),
-                  _buildTextField("Course Title", courseTitleController),
+                  const SizedBox(height: 20),
+
+                  _field("Course Code", courseCodeController),
+                  _field("Course Title", courseTitleController),
 
                   const SizedBox(height: 10),
 
                   GestureDetector(
-                    onTap: _pickMissedExamDate,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 15, horizontal: 12),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            missedExamDate == null
-                                ? "Select Missed Exam Date"
-                                : "${missedExamDate!.day}/${missedExamDate!.month}/${missedExamDate!.year}",
-                          ),
-                          const Icon(Icons.calendar_today)
-                        ],
-                      ),
-                    ),
+                    onTap: pickDate,
+                    child: _dateBox(),
                   ),
 
                   const SizedBox(height: 20),
 
-                  _buildTextField(
-                    "Reason for Missing Exam",
-                    reasonController,
-                    maxLines: 3,
-                  ),
+                  _field("Reason", reasonController, max: 3),
 
                   const SizedBox(height: 25),
 
@@ -156,41 +212,13 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: _submitApplication,
+                      onPressed: loading ? null : submit,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.deepPurple,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
                       ),
-                      child: const Text(
-                        "Submit Application",
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade100,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.info_outline,
-                            color: Colors.orange),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            "Application Status: $status",
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w500),
-                          ),
-                        )
-                      ],
+                      child: loading
+                          ? const CircularProgressIndicator()
+                          : const Text("Submit"),
                     ),
                   ),
                 ],
@@ -202,23 +230,39 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      {int maxLines = 1}) {
+  Widget _dateBox() {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: missedExamDate == null ? Colors.red : Colors.grey,
+        ),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            missedExamDate == null
+                ? "Select Date (Required)"
+                : "${missedExamDate!.day}/${missedExamDate!.month}/${missedExamDate!.year}",
+          ),
+          const Icon(Icons.calendar_today),
+        ],
+      ),
+    );
+  }
+
+  Widget _field(String label, TextEditingController c, {int max = 1}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
-        controller: controller,
-        maxLines: maxLines,
-        validator: (value) {
-          if (value == null || value.isEmpty) {
-            return "$label is required";
-          }
-          return null;
-        },
+        controller: c,
+        maxLines: max,
+        validator: (v) =>
+            v == null || v.isEmpty ? "$label required" : null,
         decoration: InputDecoration(
           labelText: label,
-          filled: true,
-          fillColor: Colors.white,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
           ),

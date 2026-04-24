@@ -1,3 +1,4 @@
+//lib/pages/startpage/welcome_page.dart
 import 'package:flutter/material.dart';
 
 class WelcomePage extends StatelessWidget {
