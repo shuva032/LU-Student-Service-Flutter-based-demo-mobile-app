@@ -10,12 +10,12 @@ class AdminDashboardPage extends StatefulWidget {
 }
 
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
-
-  String name = "";
-  String role = "";
-  String department = "";
-
   bool loading = true;
+  String? errorMessage;
+
+  String name = '';
+  String role = '';
+  String department = '';
 
   int selectedIndex = 0;
 
@@ -32,111 +32,139 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     loadData();
   }
 
-  ////////////////////////////////////////////////////////////
-  /// 🔥 LOAD DATA (ALL TABLES)
-  ////////////////////////////////////////////////////////////
+  String safeText(dynamic value) {
+    if (value == null) return '-';
+    final text = value.toString().trim();
+    return text.isEmpty ? '-' : text;
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchTable(
+    String tableName,
+    String typeName,
+  ) async {
+    final response = await SupabaseConfig.client
+        .from(tableName)
+        .select()
+        .eq('department', department)
+        .order('created_at', ascending: false);
+
+    final list = (response as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+
+    return list
+        .map((row) => {
+              ...row,
+              'type': typeName,
+              'table': tableName,
+            })
+        .toList();
+  }
+
   Future<void> loadData() async {
+    if (mounted) {
+      setState(() {
+        loading = true;
+        errorMessage = null;
+      });
+    }
+
     try {
       final user = SupabaseConfig.client.auth.currentUser;
-      if (user == null) return;
+      if (user == null) {
+        throw Exception('No logged in user');
+      }
 
-      /// ✅ SAFE PROFILE FETCH
       final profile = await SupabaseConfig.client
           .from('profiles')
-          .select()
+          .select('name, role, department')
           .eq('id', user.id)
           .maybeSingle();
 
       if (profile == null) {
-        print("❌ Profile not found");
-        return;
+        throw Exception('Profile not found');
       }
 
-      name = profile['name'] ?? '';
-      role = profile['role'] ?? '';
-      department = profile['department'] ?? '';
+      name = safeText(profile['name']);
+      role = safeText(profile['role']);
+      department = safeText(profile['department']);
 
       if (role != 'admin') {
-        setState(() => loading = false);
+        if (mounted) {
+          setState(() {
+            loading = false;
+          });
+        }
         return;
       }
 
-      /// 🔥 FETCH ALL TABLES
-      final gallery = await SupabaseConfig.client
-          .from('gallery_bookings')
-          .select()
-          .eq('department', department);
+      final results = await Future.wait([
+        _fetchTable('gallery_bookings', 'Gallery'),
+        _fetchTable('bus_bookings', 'Bus'),
+        _fetchTable('makeup_exams', 'Exam'),
+        _fetchTable('partial_payments', 'Payment'),
+      ]);
 
-      final bus = await SupabaseConfig.client
-          .from('bus_bookings')
-          .select()
-          .eq('department', department);
+      final allApps = results.expand((e) => e).toList();
 
-      final exam = await SupabaseConfig.client
-          .from('makeup_exams')
-          .select()
-          .eq('department', department);
+      applications = allApps.where((app) {
+        final deptStatus = safeText(app['dept_status']).toLowerCase();
+        return deptStatus == 'pending' ||
+            deptStatus == 'approved' ||
+            deptStatus == 'rejected';
+      }).toList();
 
-      final payment = await SupabaseConfig.client
-          .from('partial_payments')
-          .select()
-          .eq('department', department);
-
-      /// 🔗 COMBINE ALL
-      applications = [
-        ...gallery.map((e) => {...e, 'type': 'Gallery'}),
-        ...bus.map((e) => {...e, 'type': 'Bus'}),
-        ...exam.map((e) => {...e, 'type': 'Exam'}),
-        ...payment.map((e) => {...e, 'type': 'Payment'}),
-      ];
-
-      /// 📊 STATS
       total = applications.length;
-      pending = applications.where((e) => e['dept_status'] == 'pending').length;
-      approved = applications.where((e) => e['dept_status'] == 'approved').length;
-      rejected = applications.where((e) => e['dept_status'] == 'rejected').length;
-
+      pending = applications
+          .where((e) => safeText(e['dept_status']).toLowerCase() == 'pending')
+          .length;
+      approved = applications
+          .where((e) => safeText(e['dept_status']).toLowerCase() == 'approved')
+          .length;
+      rejected = applications
+          .where((e) => safeText(e['dept_status']).toLowerCase() == 'rejected')
+          .length;
     } catch (e) {
-      print("🔥 ERROR: $e");
+      debugPrint("ADMIN DASHBOARD ERROR: $e");
+      errorMessage = e.toString();
+      applications = [];
     }
 
-    setState(() => loading = false);
-  }
-
-  ////////////////////////////////////////////////////////////
-  /// 🔁 UPDATE STATUS
-  ////////////////////////////////////////////////////////////
-  Future<void> updateStatus(Map app, String status) async {
-    String table = "";
-
-    switch (app['type']) {
-      case 'Gallery':
-        table = 'gallery_bookings';
-        break;
-      case 'Bus':
-        table = 'bus_bookings';
-        break;
-      case 'Exam':
-        table = 'makeup_exams';
-        break;
-      case 'Payment':
-        table = 'partial_payments';
-        break;
+    if (mounted) {
+      setState(() {
+        loading = false;
+      });
     }
-
-    await SupabaseConfig.client
-        .from(table)
-        .update({'dept_status': status})
-        .eq('id', app['id']);
-
-    loadData();
   }
 
-  ////////////////////////////////////////////////////////////
-  /// 🔓 LOGOUT
-  ////////////////////////////////////////////////////////////
+  Future<void> updateStatus(Map<String, dynamic> app, String status) async {
+    final table = safeText(app['table']);
+
+    if (table == '-') return;
+
+    try {
+      await SupabaseConfig.client
+          .from(table)
+          .update({'dept_status': status})
+          .eq('id', app['id']);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Application $status successfully")),
+      );
+
+      await loadData();
+    } catch (e) {
+      debugPrint("UPDATE STATUS ERROR: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Failed to update status: $e")),
+      );
+    }
+  }
+
   Future<void> logout() async {
     await SupabaseConfig.client.auth.signOut();
+
+    if (!mounted) return;
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -145,107 +173,225 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     );
   }
 
-  ////////////////////////////////////////////////////////////
-  /// 📊 DASHBOARD BODY
-  ////////////////////////////////////////////////////////////
-  Widget buildDashboard() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-
-          /// 📊 STATS
-          Row(
+  Widget _statCard(String title, int value, Color color) {
+    return Expanded(
+      child: Card(
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
             children: [
-              _statCard("Total", total, Colors.blue),
-              _statCard("Pending", pending, Colors.orange),
-              _statCard("Approved", approved, Colors.green),
-              _statCard("Rejected", rejected, Colors.red),
+              Text(
+                value.toString(),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(title),
             ],
           ),
+        ),
+      ),
+    );
+  }
 
-          const SizedBox(height: 20),
-
-          /// 📋 LIST
+  Widget _detailRow(IconData icon, String label, dynamic value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: Colors.grey),
+          const SizedBox(width: 8),
           Expanded(
-            child: applications.isEmpty
-                ? const Center(child: Text("No applications"))
-                : ListView.builder(
-                    itemCount: applications.length,
-                    itemBuilder: (context, index) {
-
-                      final app = applications[index];
-
-                      return Card(
-                        margin: const EdgeInsets.symmetric(vertical: 8),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-
-                              Text(app['name'] ?? '',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
-
-                              Text("Type: ${app['type']}"),
-
-                              if (app['type'] == 'Gallery')
-                                Text("Event: ${app['event_title']}"),
-
-                              if (app['type'] == 'Bus')
-                                Text("Route: ${app['route']}"),
-
-                              if (app['type'] == 'Exam')
-                                Text("Course: ${app['course_title']}"),
-
-                              if (app['type'] == 'Payment')
-                                Text("Amount: ${app['requested_amount']}"),
-
-                              Text("Status: ${app['dept_status']}"),
-
-                              const SizedBox(height: 10),
-
-                              if (app['dept_status'] == 'pending')
-                                Row(
-                                  children: [
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          updateStatus(app, 'approved'),
-                                      style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.green),
-                                      child: const Text("Approve"),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          updateStatus(app, 'rejected'),
-                                      style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.red),
-                                      child: const Text("Reject"),
-                                    ),
-                                  ],
-                                )
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          )
+            child: Text(
+              '$label: ${safeText(value)}',
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  ////////////////////////////////////////////////////////////
-  /// UI
-  ////////////////////////////////////////////////////////////
+  Widget _buildCard(Map<String, dynamic> app) {
+    final type = safeText(app['type']);
+    final deptStatus = safeText(app['dept_status']);
+    final superStatus = safeText(app['super_admin_status']);
+    final nameValue = safeText(app['name']);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      elevation: 5,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    nameValue,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Chip(
+                  label: Text(type),
+                  backgroundColor: Colors.indigo.shade50,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(
+                  label: Text("Dept: $deptStatus"),
+                  backgroundColor: Colors.orange.shade50,
+                ),
+                Chip(
+                  label: Text("Super: $superStatus"),
+                  backgroundColor: Colors.green.shade50,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _detailRow(Icons.badge, 'Student ID', app['student_id']),
+            _detailRow(Icons.school, 'Department', app['department']),
+            _detailRow(Icons.access_time, 'Created', app['created_at']),
+
+            if (type == 'Gallery') ...[
+              _detailRow(Icons.email, 'Email', app['email']),
+              _detailRow(Icons.phone, 'Phone', app['phone']),
+              _detailRow(Icons.event, 'Event Title', app['event_title']),
+              _detailRow(Icons.description, 'Description', app['description']),
+              _detailRow(Icons.calendar_today, 'Event Date', app['event_date']),
+            ] else if (type == 'Bus') ...[
+              _detailRow(Icons.phone, 'Phone', app['phone']),
+              _detailRow(Icons.event, 'Event', app['event']),
+              _detailRow(Icons.alt_route, 'Route', app['route']),
+              _detailRow(Icons.location_on, 'Pickup Point', app['pickup_point']),
+              _detailRow(Icons.calendar_today, 'Travel Date', app['travel_date']),
+              _detailRow(Icons.confirmation_number, 'Seat Count', app['seat_count']),
+              _detailRow(Icons.notes, 'Purpose', app['purpose']),
+            ] else if (type == 'Exam') ...[
+              _detailRow(Icons.class_, 'Semester', app['semester']),
+              _detailRow(Icons.code, 'Course Code', app['course_code']),
+              _detailRow(Icons.menu_book, 'Course Title', app['course_title']),
+              _detailRow(Icons.calendar_today, 'Missed Exam Date', app['missed_exam_date']),
+              _detailRow(Icons.notes, 'Reason', app['reason']),
+            ] else if (type == 'Payment') ...[
+              _detailRow(Icons.class_, 'Semester', app['semester']),
+              _detailRow(Icons.attach_money, 'Total Fee', app['total_fee']),
+              _detailRow(Icons.payments, 'Paid Amount', app['paid_amount']),
+              _detailRow(Icons.request_page, 'Requested Amount', app['requested_amount']),
+              _detailRow(Icons.notes, 'Reason', app['reason']),
+            ],
+
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 8),
+
+            if (deptStatus == 'pending')
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => updateStatus(app, 'approved'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                      ),
+                      child: const Text("Approve"),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => updateStatus(app, 'rejected'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                      ),
+                      child: const Text("Reject"),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  "Already $deptStatus",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildDashboard() {
+    return RefreshIndicator(
+      onRefresh: loadData,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _statCard("Total", total, Colors.blue),
+                const SizedBox(width: 12),
+                _statCard("Pending", pending, Colors.orange),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _statCard("Approved", approved, Colors.green),
+                const SizedBox(width: 12),
+                _statCard("Rejected", rejected, Colors.red),
+              ],
+            ),
+            const SizedBox(height: 20),
+            applications.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.only(top: 120),
+                    child: Center(
+                      child: Text("No applications"),
+                    ),
+                  )
+                : ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: applications.length,
+                    itemBuilder: (context, index) {
+                      final app = applications[index];
+                      return _buildCard(app);
+                    },
+                  ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-
     if (loading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
@@ -259,11 +405,21 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     }
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
         title: Text("Department Head - $name ($department)"),
+        backgroundColor: Colors.indigo,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: loadData,
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: logout,
+          ),
+        ],
       ),
-
-      /// ✅ SIDEBAR
       drawer: Drawer(
         child: ListView(
           children: [
@@ -272,20 +428,31 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: const TextStyle(color: Colors.white)),
-                  Text(role, style: const TextStyle(color: Colors.white70)),
-                  Text(department,
-                      style: const TextStyle(color: Colors.white70)),
+                  const CircleAvatar(
+                    radius: 26,
+                    child: Icon(Icons.person),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    name,
+                    style: const TextStyle(color: Colors.white, fontSize: 18),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    role,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    department,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                 ],
               ),
             ),
-            ListTile(
-              leading: const Icon(Icons.dashboard),
-              title: const Text("Dashboard"),
-              onTap: () {
-                setState(() => selectedIndex = 0);
-                Navigator.pop(context);
-              },
+            const ListTile(
+              leading: Icon(Icons.dashboard),
+              title: Text("Dashboard"),
             ),
             ListTile(
               leading: const Icon(Icons.logout),
@@ -295,43 +462,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ],
         ),
       ),
-
-      body: buildDashboard(),
-
-      /// ✅ BOTTOM NAV
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: selectedIndex,
-        onTap: (i) => setState(() => selectedIndex = i),
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard), label: "Dashboard"),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: "Settings"),
-        ],
-      ),
-    );
-  }
-
-  ////////////////////////////////////////////////////////////
-  /// 📊 CARD
-  ////////////////////////////////////////////////////////////
-  Widget _statCard(String title, int value, Color color) {
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            children: [
-              Text(value.toString(),
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: color)),
-              Text(title),
-            ],
-          ),
-        ),
-      ),
+      body: errorMessage != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  "Error:\n$errorMessage",
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : buildDashboard(),
     );
   }
 }
