@@ -13,11 +13,11 @@ class BecomePage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/images/joinwithus.png',
-              height: 300,
-              fit: BoxFit.cover,
-            ),
+            Image.network( 
+              'https://www.shutterstock.com/image-vector/join-us-advertising-sign-megaphone-260nw-2107092425.jpg',
+              height: 250,
+               fit: BoxFit.contain,
+               ),
             const SizedBox(height: 20),
             const Text(
               'JOIN AS A',

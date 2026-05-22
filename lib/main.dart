@@ -1,21 +1,23 @@
 // lib/main.dart
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lums/services/supabase_client.dart';
 
-// Start Pages
+/// START PAGES
+import 'package:lums/pages/startpage/welcome_page.dart';
+import 'package:lums/pages/startpage/become_page.dart';
 
-// Auth
+/// AUTH PAGES
 import 'package:lums/pages/auth/login_page.dart';
 import 'package:lums/pages/auth/register_page.dart';
 
-// Dashboards
+/// DASHBOARDS
 import 'package:lums/pages/student/student_dashboard.dart';
 import 'package:lums/pages/admin/admin_dashboard.dart';
 import 'package:lums/pages/super_admin/super_admin_dashboard.dart';
 
-// Applications
-import 'package:lums/pages/startpage/become_page.dart';
+/// APPLICATION PAGES
 import 'package:lums/pages/all_applications/gallery_booking.dart';
 import 'package:lums/pages/all_applications/makeup_exam.dart';
 import 'package:lums/pages/all_applications/partial_payment.dart';
@@ -32,6 +34,10 @@ void main() async {
   runApp(const MyApp());
 }
 
+////////////////////////////////////////////////////////////
+/// MAIN APP
+////////////////////////////////////////////////////////////
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -41,36 +47,61 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'LU Management System',
 
+      ////////////////////////////////////////////////////////////
+      /// THEME
+      ////////////////////////////////////////////////////////////
+
       theme: ThemeData(
         primaryColor: const Color(0xFF367CFF),
+
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF367CFF),
+          backgroundColor: Colors.teal,
           foregroundColor: Colors.white,
+          centerTitle: true,
+          elevation: 0,
         ),
       ),
 
-      /// 🔥 ENTRY POINT
-      home: const AuthGate(),
+      ////////////////////////////////////////////////////////////
+      /// APP START PAGE
+      ////////////////////////////////////////////////////////////
 
-      /// 🔥 ROUTES (optional navigation)
+      home: const WelcomePage(),
+
+      ////////////////////////////////////////////////////////////
+      /// ROUTES
+      ////////////////////////////////////////////////////////////
+
       routes: {
+
+        /// START PAGES
+        '/welcome': (context) => const WelcomePage(),
+        '/become': (context) => const BecomePage(),
+
+        /// AUTH
         '/login': (context) => const LoginPage(),
         '/register': (context) => const RegisterPage(),
+
+        /// DASHBOARDS
         '/student': (context) => const StudentDashboardPage(),
         '/admin': (context) => const AdminDashboardPage(),
         '/super_admin': (context) => const SuperAdminDashboard(),
-        '/become': (context) => const BecomePage(),
+
+        /// APPLICATIONS
         '/gallery': (context) => const GalleryBookingPage(),
         '/makeup': (context) => const MakeupExamPage(),
         '/partial': (context) => const PartialPaymentPage(),
         '/bus': (context) => const BusBookingPage(),
+
+        /// AUTH GATE
+        '/authgate': (context) => const AuthGate(),
       },
     );
   }
 }
 
 ////////////////////////////////////////////////////////////
-/// 🔐 AUTH GATE (FIXED PROPERLY)
+/// AUTH GATE
 ////////////////////////////////////////////////////////////
 
 class AuthGate extends StatefulWidget {
@@ -91,17 +122,26 @@ class _AuthGateState extends State<AuthGate> {
     checkUser();
   }
 
+  ////////////////////////////////////////////////////////////
+  /// CHECK USER ROLE
+  ////////////////////////////////////////////////////////////
+
   Future<void> checkUser() async {
+
     final session = SupabaseConfig.client.auth.currentSession;
 
-    /// ❌ NOT LOGGED IN → go login
+    /// NOT LOGGED IN
     if (session == null) {
+
       nextPage = const LoginPage();
+
       setState(() => isLoading = false);
+
       return;
     }
 
     try {
+
       final userId = session.user.id;
 
       final profile = await SupabaseConfig.client
@@ -114,32 +154,50 @@ class _AuthGateState extends State<AuthGate> {
 
       print("AUTH ROLE: $role");
 
-      /// 🔥 ROLE BASED ROUTING
+      ////////////////////////////////////////////////////////////
+      /// ROLE BASED NAVIGATION
+      ////////////////////////////////////////////////////////////
+
       if (role == 'super_admin') {
+
         nextPage = const SuperAdminDashboard();
+
       } else if (role == 'admin') {
+
         nextPage = const AdminDashboardPage();
+
       } else if (role == 'student') {
+
         nextPage = const StudentDashboardPage();
+
       } else {
+
         nextPage = const LoginPage();
       }
 
     } catch (e) {
+
       print("AUTH ERROR: $e");
+
       nextPage = const LoginPage();
     }
 
     setState(() => isLoading = false);
   }
 
+  ////////////////////////////////////////////////////////////
+  /// UI
+  ////////////////////////////////////////////////////////////
+
   @override
   Widget build(BuildContext context) {
 
-    /// 🔄 LOADING SCREEN
     if (isLoading) {
+
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
       );
     }
 

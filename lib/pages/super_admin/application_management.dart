@@ -340,7 +340,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
         title: const Text("Final Approval"),
-        backgroundColor: Colors.black87,
+        backgroundColor: const Color.fromARGB(223, 5, 119, 107),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

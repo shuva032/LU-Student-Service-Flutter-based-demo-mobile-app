@@ -129,7 +129,7 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
 
       appBar: AppBar(
         title: const Text("Gallery Booking"),
-        backgroundColor: Colors.indigo,
+        backgroundColor: Colors.teal,
       ),
 
       body: SingleChildScrollView(
@@ -205,7 +205,7 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
                     child: ElevatedButton(
                       onPressed: loading ? null : _submitApplication,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.indigo,
+                        backgroundColor: const Color.fromARGB(219, 9, 124, 113),
                       ),
                       child: loading
                           ? const CircularProgressIndicator()

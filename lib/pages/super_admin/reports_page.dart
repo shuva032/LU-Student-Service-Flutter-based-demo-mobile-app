@@ -40,6 +40,10 @@ class _ReportsPageState extends State<ReportsPage> {
     loadReports();
   }
 
+  ////////////////////////////////////////////////////////////
+  /// SAFE TEXT
+  ////////////////////////////////////////////////////////////
+
   String safeText(dynamic value) {
 
     if (value == null) {
@@ -48,6 +52,10 @@ class _ReportsPageState extends State<ReportsPage> {
 
     return value.toString();
   }
+
+  ////////////////////////////////////////////////////////////
+  /// APPROVAL RATE
+  ////////////////////////////////////////////////////////////
 
   double get approvalRate {
 
@@ -58,7 +66,10 @@ class _ReportsPageState extends State<ReportsPage> {
     return (approved / totalApplications) * 100;
   }
 
-  /// 🔥 LOAD REPORT DATA
+  ////////////////////////////////////////////////////////////
+  /// LOAD REPORTS
+  ////////////////////////////////////////////////////////////
+
   Future<void> loadReports() async {
 
     setState(() {
@@ -68,7 +79,10 @@ class _ReportsPageState extends State<ReportsPage> {
 
     try {
 
-      /// 🔥 FETCH USERS
+      ////////////////////////////////////////////////////////////
+      /// USERS
+      ////////////////////////////////////////////////////////////
+
       final users = await SupabaseConfig.client
           .from('profiles')
           .select();
@@ -86,7 +100,10 @@ class _ReportsPageState extends State<ReportsPage> {
           .where((e) => safeText(e['role']) == 'admin')
           .length;
 
-      /// 🔥 FETCH ALL TABLES
+      ////////////////////////////////////////////////////////////
+      /// APPLICATIONS
+      ////////////////////////////////////////////////////////////
+
       final gallery = await SupabaseConfig.client
           .from('gallery_bookings')
           .select();
@@ -103,7 +120,10 @@ class _ReportsPageState extends State<ReportsPage> {
           .from('partial_payments')
           .select();
 
-      /// 🔥 COMBINE APPLICATIONS
+      ////////////////////////////////////////////////////////////
+      /// COMBINE APPLICATIONS
+      ////////////////////////////////////////////////////////////
+
       allApplications = [
 
         ...List<Map<String, dynamic>>.from(gallery)
@@ -131,7 +151,10 @@ class _ReportsPageState extends State<ReportsPage> {
         }),
       ];
 
-      /// 🔥 FILTER
+      ////////////////////////////////////////////////////////////
+      /// FILTER
+      ////////////////////////////////////////////////////////////
+
       List<Map<String, dynamic>> filtered =
       allApplications;
 
@@ -173,11 +196,16 @@ class _ReportsPageState extends State<ReportsPage> {
     }
 
     if (mounted) {
+
       setState(() {
         loading = false;
       });
     }
   }
+
+  ////////////////////////////////////////////////////////////
+  /// STAT CARD
+  ////////////////////////////////////////////////////////////
 
   Widget _statCard(
       String title,
@@ -188,50 +216,128 @@ class _ReportsPageState extends State<ReportsPage> {
 
     return Expanded(
 
-      child: Card(
+      child: Container(
 
-        elevation: 6,
+        padding: const EdgeInsets.all(16),
 
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+        decoration: BoxDecoration(
+
+          color: Colors.white,
+
+          borderRadius: BorderRadius.circular(18),
+
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 5,
+            ),
+          ],
         ),
 
-        child: Padding(
+        child: Column(
 
-          padding: const EdgeInsets.all(16),
+          children: [
 
-          child: Column(
+            Icon(
+              icon,
+              color: color,
+              size: 30,
+            ),
 
-            children: [
+            const SizedBox(height: 10),
 
-              Icon(
-                icon,
+            Text(
+
+              value.toString(),
+
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
                 color: color,
-                size: 30,
               ),
+            ),
 
-              const SizedBox(height: 10),
+            const SizedBox(height: 6),
 
-              Text(
-
-                value.toString(),
-
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                title,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  ////////////////////////////////////////////////////////////
+  /// REPORT ROW CARD
+  ////////////////////////////////////////////////////////////
+
+  Widget _buildReportRowCard(
+      String title,
+      int value,
+      IconData icon,
+      Color color,
+      ) {
+
+    return Container(
+
+      width: double.infinity,
+
+      padding: const EdgeInsets.symmetric(
+        vertical: 22,
+        horizontal: 20,
+      ),
+
+      decoration: BoxDecoration(
+
+        color: Colors.white,
+
+        borderRadius: BorderRadius.circular(20),
+
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 6,
+          ),
+        ],
+      ),
+
+      child: Column(
+
+        children: [
+
+          Icon(
+            icon,
+            size: 38,
+            color: color,
+          ),
+
+          const SizedBox(height: 14),
+
+          Text(
+
+            value.toString(),
+
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          Text(
+
+            title,
+
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -239,24 +345,47 @@ class _ReportsPageState extends State<ReportsPage> {
   @override
   Widget build(BuildContext context) {
 
+    ////////////////////////////////////////////////////////////
+    /// LOADING
+    ////////////////////////////////////////////////////////////
+
     if (loading) {
 
       return const Scaffold(
+
         body: Center(
           child: CircularProgressIndicator(),
         ),
       );
     }
 
+    ////////////////////////////////////////////////////////////
+    /// MAIN UI
+    ////////////////////////////////////////////////////////////
+
     return Scaffold(
 
       backgroundColor: const Color(0xFFF4F6FA),
 
+      ////////////////////////////////////////////////////////////
+      /// APP BAR
+      ////////////////////////////////////////////////////////////
+
       appBar: AppBar(
 
-        title: const Text("Reports & Analytics"),
-
         backgroundColor: Colors.teal,
+
+        elevation: 0,
+
+        title: const Text(
+
+          "Reports Page",
+
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
 
         actions: [
 
@@ -266,6 +395,10 @@ class _ReportsPageState extends State<ReportsPage> {
           ),
         ],
       ),
+
+      ////////////////////////////////////////////////////////////
+      /// BODY
+      ////////////////////////////////////////////////////////////
 
       body: errorMessage != null
 
@@ -297,7 +430,10 @@ class _ReportsPageState extends State<ReportsPage> {
 
             children: [
 
-              /// 🔥 FILTER
+              ////////////////////////////////////////////////////////////
+              /// FILTER
+              ////////////////////////////////////////////////////////////
+
               DropdownButtonFormField<String>(
 
                 value: selectedFilter,
@@ -333,14 +469,17 @@ class _ReportsPageState extends State<ReportsPage> {
 
                   border: OutlineInputBorder(
                     borderRadius:
-                    BorderRadius.circular(10),
+                    BorderRadius.circular(14),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 28),
 
-              /// 🔥 APPLICATION STATS
+              ////////////////////////////////////////////////////////////
+              /// APPLICATION STATS
+              ////////////////////////////////////////////////////////////
+
               Row(
                 children: [
 
@@ -351,7 +490,7 @@ class _ReportsPageState extends State<ReportsPage> {
                     Icons.description,
                   ),
 
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
 
                   _statCard(
                     "Approved",
@@ -362,7 +501,7 @@ class _ReportsPageState extends State<ReportsPage> {
                 ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               Row(
                 children: [
@@ -374,7 +513,7 @@ class _ReportsPageState extends State<ReportsPage> {
                     Icons.pending,
                   ),
 
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
 
                   _statCard(
                     "Rejected",
@@ -387,113 +526,123 @@ class _ReportsPageState extends State<ReportsPage> {
 
               const SizedBox(height: 30),
 
-              /// 🔥 APPROVAL RATE
-              Card(
+              ////////////////////////////////////////////////////////////
+              /// APPROVAL RATE
+              ////////////////////////////////////////////////////////////
 
-                elevation: 6,
+              Container(
 
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(15),
+                padding: const EdgeInsets.all(20),
+
+                decoration: BoxDecoration(
+
+                  color: Colors.white,
+
+                  borderRadius: BorderRadius.circular(20),
+
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 5,
+                    ),
+                  ],
                 ),
 
-                child: Padding(
+                child: Column(
 
-                  padding: const EdgeInsets.all(20),
+                  children: [
 
-                  child: Column(
+                    const Text(
 
-                    children: [
+                      "Approval Rate",
 
-                      const Text(
-
-                        "Approval Rate",
-
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight:
-                          FontWeight.bold,
-                        ),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
+                    ),
 
-                      const SizedBox(height: 15),
+                    const SizedBox(height: 16),
 
-                      LinearProgressIndicator(
+                    LinearProgressIndicator(
 
-                        value: approvalRate / 100,
+                      value: approvalRate / 100,
 
-                        minHeight: 12,
+                      minHeight: 12,
 
-                        backgroundColor:
-                        Colors.grey.shade300,
+                      borderRadius:
+                      BorderRadius.circular(10),
 
-                        color: Colors.green,
+                      backgroundColor:
+                      Colors.grey.shade300,
+
+                      color: Colors.green,
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    Text(
+
+                      "${approvalRate.toStringAsFixed(2)} %",
+
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
                       ),
-
-                      const SizedBox(height: 12),
-
-                      Text(
-
-                        "${approvalRate.toStringAsFixed(2)} %",
-
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight:
-                          FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
 
               const SizedBox(height: 30),
 
-              /// 🔥 USER REPORTS
-              Row(
-                children: [
+              ////////////////////////////////////////////////////////////
+              /// USER REPORTS
+              ////////////////////////////////////////////////////////////
 
-                  _statCard(
-                    "Total Users",
-                    totalUsers,
-                    Colors.blue,
-                    Icons.people,
-                  ),
+              const Text(
 
-                  const SizedBox(width: 12),
+                "User Reports",
 
-                  _statCard(
-                    "Students",
-                    totalStudents,
-                    Colors.deepPurple,
-                    Icons.school,
-                  ),
-                ],
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
-              Row(
-                children: [
+              _buildReportRowCard(
+                "Total Users",
+                totalUsers,
+                Icons.people,
+                Colors.blue,
+              ),
 
-                  _statCard(
-                    "Admins",
-                    totalAdmins,
-                    Colors.teal,
-                    Icons.admin_panel_settings,
-                  ),
+              const SizedBox(height: 18),
 
-                  const SizedBox(width: 12),
+              _buildReportRowCard(
+                "Students",
+                totalStudents,
+                Icons.school,
+                Colors.deepPurple,
+              ),
 
-                  Expanded(
-                    child: Container(),
-                  ),
-                ],
+              const SizedBox(height: 18),
+
+              _buildReportRowCard(
+                "Admins",
+                totalAdmins,
+                Icons.admin_panel_settings,
+                Colors.teal,
               ),
 
               const SizedBox(height: 30),
 
-              /// 🔥 RECENT APPLICATIONS
+              ////////////////////////////////////////////////////////////
+              /// RECENT APPLICATIONS
+              ////////////////////////////////////////////////////////////
+
               const Text(
 
                 "Recent Applications",
@@ -524,7 +673,27 @@ class _ReportsPageState extends State<ReportsPage> {
                   children: allApplications
                       .take(5)
                       .map(
-                        (app) => Card(
+                        (app) => Container(
+
+                      margin:
+                      const EdgeInsets.only(
+                        bottom: 12,
+                      ),
+
+                      decoration: BoxDecoration(
+
+                        color: Colors.white,
+
+                        borderRadius:
+                        BorderRadius.circular(18),
+
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black12,
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
 
                       child: ListTile(
 
@@ -567,11 +736,14 @@ class _ReportsPageState extends State<ReportsPage> {
 
               const SizedBox(height: 30),
 
-              /// 🔥 DOWNLOAD BUTTON
+              ////////////////////////////////////////////////////////////
+              /// DOWNLOAD BUTTON
+              ////////////////////////////////////////////////////////////
+
               SizedBox(
 
                 width: double.infinity,
-                height: 50,
+                height: 55,
 
                 child: ElevatedButton.icon(
 
@@ -598,9 +770,16 @@ class _ReportsPageState extends State<ReportsPage> {
 
                     backgroundColor: Colors.teal,
 
+                    foregroundColor: Colors.white,
+
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+
                     shape: RoundedRectangleBorder(
                       borderRadius:
-                      BorderRadius.circular(10),
+                      BorderRadius.circular(14),
                     ),
                   ),
                 ),

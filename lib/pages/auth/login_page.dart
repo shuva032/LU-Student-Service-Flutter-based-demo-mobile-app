@@ -6,16 +6,6 @@ import '../admin/admin_dashboard.dart';
 import '../super_admin/super_admin_dashboard.dart';
 import '../student/student_dashboard.dart';
 
-const LinearGradient darkGradient = LinearGradient(
-  colors: [
-    Color(0xFF0F2027),
-    Color(0xFF203A43),
-    Color(0xFF2C5364),
-  ],
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-);
-
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -30,6 +20,9 @@ class _LoginState extends State<LoginPage> {
 
   bool isLoading = false;
 
+  ////////////////////////////////////////////////////////////
+  /// 🔐 LOGIN FUNCTION (UNCHANGED)
+  ////////////////////////////////////////////////////////////
   Future<void> signIn() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -47,7 +40,6 @@ class _LoginState extends State<LoginPage> {
 
       final userId = res.user!.id;
 
-      /// ✅ FIXED PROFILE FETCH
       final profile = await SupabaseConfig.client
           .from('profiles')
           .select()
@@ -56,37 +48,28 @@ class _LoginState extends State<LoginPage> {
 
       final role = profile['role'];
 
-      print("USER ID: $userId");
-      print("ROLE: $role");
-
       if (!mounted) return;
 
-      /// 🔥 ROLE BASED NAVIGATION
       if (role == 'super_admin') {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-              builder: (_) => const SuperAdminDashboard()),
+          MaterialPageRoute(builder: (_) => const SuperAdminDashboard()),
         );
       } else if (role == 'admin') {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-              builder: (_) => const AdminDashboardPage()),
+          MaterialPageRoute(builder: (_) => const AdminDashboardPage()),
         );
       } else if (role == 'student') {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-              builder: (_) => const StudentDashboardPage()),
+          MaterialPageRoute(builder: (_) => const StudentDashboardPage()),
         );
       } else {
         throw Exception("Invalid role assigned");
       }
 
     } catch (e) {
-      print("LOGIN ERROR: $e");
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Login failed. Try again")),
       );
@@ -102,109 +85,165 @@ class _LoginState extends State<LoginPage> {
     super.dispose();
   }
 
+  
+  /// 🎨 UI STARTS HERE
+ 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: darkGradient),
-        child: Column(
-          children: [
-            const Spacer(),
+      backgroundColor: const Color(0xFFF4F6FA),
 
-            Card(
-              color: Colors.black.withOpacity(0.35),
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 16),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
 
-                      const Text(
-                        "Login",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                /// 🔙 BACK BUTTON
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                ),
 
-                      const SizedBox(height: 24),
+                const SizedBox(height: 10),
 
-                      _input(email, "Email"),
-                      const SizedBox(height: 15),
-                      _input(password, "Password", obscure: true),
+                /// 🖼️ TOP ICON / IMAGE
+               Center(
+                child: CircleAvatar(
+                  radius: 70,
+                  backgroundColor: Colors.grey.shade200,
+                  backgroundImage: const NetworkImage(
+                    'https://cdn.dribbble.com/userupload/24923465/file/original-51ddb71cc2869cb7affa15794700afc9.jpg?resize=752x&vertical=center',
+                     ),
+                     ),
+                     ),
 
-                      const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
-                      SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : signIn,
-                          child: isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2),
-                                )
-                              : const Text("Login"),
-                        ),
-                      ),
-                    ],
+                /// 🔤 TITLE
+                const Center(
+                  child: Text(
+                    "Login",
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            const Spacer(),
+                const SizedBox(height: 6),
 
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: TextButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const RegisterPage(),
-                    ),
-                  );
-                },
-                child: const Text(
-                  "Don’t have an account? Create one",
-                  style: TextStyle(color: Colors.white70),
+                const Center(
+                  child: Text(
+                    "Access your dashboard",
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 ),
-              ),
+
+                const SizedBox(height: 40),
+
+                /// 📧 EMAIL
+                const Text("Email Address :"),
+                const SizedBox(height: 8),
+                _inputField(email),
+
+                const SizedBox(height: 20),
+
+                /// 🔒 PASSWORD
+                const Text("Password :"),
+                const SizedBox(height: 8),
+                _inputField(password, obscure: true),
+
+                const SizedBox(height: 30),
+
+                /// 🔘 LOGIN BUTTON
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.teal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: isLoading ? null : signIn,
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            "Login",
+                            style: TextStyle(fontSize: 16),
+                          ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                /// 🔗 REGISTER LINK
+                Center(
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const RegisterPage(),
+                        ),
+                      );
+                    },
+                    child: const Text.rich(
+                      TextSpan(
+                        text: "Don’t have account ? ",
+                        children: [
+                          TextSpan(
+                            text: "Register here",
+                            style: TextStyle(
+                              decoration: TextDecoration.underline,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _input(TextEditingController ctrl, String label,
+  /// 🧩 INPUT FIELD
+  Widget _inputField(TextEditingController controller,
       {bool obscure = false}) {
-    return TextFormField(
-      controller: ctrl,
-      obscureText: obscure,
-      style: const TextStyle(color: Colors.white),
-      validator: (v) => v == null || v.isEmpty ? "$label required" : null,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.white30),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.tealAccent),
-          borderRadius: BorderRadius.circular(10),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 4)
+        ],
+      ),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscure,
+        validator: (v) => v == null || v.isEmpty ? "Required field" : null,
+        decoration: const InputDecoration(
+          contentPadding: EdgeInsets.symmetric(horizontal: 12),
+          border: InputBorder.none,
         ),
       ),
     );

@@ -14,9 +14,7 @@ class SuperAdminDashboard extends StatefulWidget {
       _SuperAdminDashboardState();
 }
 
-class _SuperAdminDashboardState
-    extends State<SuperAdminDashboard> {
-
+class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
   bool loading = true;
   String? errorMessage;
 
@@ -45,9 +43,7 @@ class _SuperAdminDashboardState
     return v;
   }
 
-  /// 🔥 LOAD DASHBOARD DATA
   Future<void> loadDashboardData() async {
-
     if (mounted) {
       setState(() {
         loading = true;
@@ -56,15 +52,12 @@ class _SuperAdminDashboardState
     }
 
     try {
-
-      final currentUser =
-          SupabaseConfig.client.auth.currentUser;
+      final currentUser = SupabaseConfig.client.auth.currentUser;
 
       if (currentUser == null) {
         throw Exception("User not logged in");
       }
 
-      /// 🔥 FETCH CURRENT PROFILE
       final profile = await SupabaseConfig.client
           .from('profiles')
           .select()
@@ -74,97 +67,74 @@ class _SuperAdminDashboardState
       name = _text(profile['name']);
       role = _text(profile['role']);
 
-      /// 🚫 SECURITY CHECK
       if (role != 'super_admin') {
-
         if (mounted) {
           setState(() {
             loading = false;
           });
         }
-
         return;
       }
 
-      /// 🔥 FETCH USERS
       final users = await SupabaseConfig.client
           .from('profiles')
           .select('id, role');
 
       final allUsers = (users as List)
-          .map((e) => Map<String, dynamic>.from(e as Map))
+          .map((e) => Map<String, dynamic>.from(e))
           .toList();
 
-      totalStudents = allUsers
-          .where((e) => _text(e['role']) == 'student')
-          .length;
+      totalStudents =
+          allUsers.where((e) => _text(e['role']) == 'student').length;
 
-      totalAdmins = allUsers
-          .where((e) => _text(e['role']) == 'admin')
-          .length;
+      totalAdmins =
+          allUsers.where((e) => _text(e['role']) == 'admin').length;
 
-      /// 🔥 FETCH ALL APPLICATION TABLES
-      final gallery = await SupabaseConfig.client
-          .from('gallery_bookings')
-          .select();
+      final gallery =
+          await SupabaseConfig.client.from('gallery_bookings').select();
 
-      final bus = await SupabaseConfig.client
-          .from('bus_bookings')
-          .select();
+      final bus =
+          await SupabaseConfig.client.from('bus_bookings').select();
 
-      final exam = await SupabaseConfig.client
-          .from('makeup_exams')
-          .select();
+      final exam =
+          await SupabaseConfig.client.from('makeup_exams').select();
 
-      final payment = await SupabaseConfig.client
-          .from('partial_payments')
-          .select();
+      final payment =
+          await SupabaseConfig.client.from('partial_payments').select();
 
-      /// 🔥 COMBINE ALL APPLICATIONS
       final allApps = [
-
         ...(gallery as List).map((e) => {
-          ...Map<String, dynamic>.from(e),
-          'type': 'Gallery',
-        }),
-
+              ...Map<String, dynamic>.from(e),
+              'type': 'Gallery',
+            }),
         ...(bus as List).map((e) => {
-          ...Map<String, dynamic>.from(e),
-          'type': 'Bus',
-        }),
-
+              ...Map<String, dynamic>.from(e),
+              'type': 'Bus',
+            }),
         ...(exam as List).map((e) => {
-          ...Map<String, dynamic>.from(e),
-          'type': 'Exam',
-        }),
-
+              ...Map<String, dynamic>.from(e),
+              'type': 'Exam',
+            }),
         ...(payment as List).map((e) => {
-          ...Map<String, dynamic>.from(e),
-          'type': 'Payment',
-        }),
+              ...Map<String, dynamic>.from(e),
+              'type': 'Payment',
+            }),
       ];
 
       totalApplications = allApps.length;
 
-      approvedCount = allApps.where((e) =>
-      _text(e['super_admin_status']) == 'approved'
-      ).length;
+      approvedCount =
+          allApps.where((e) => _text(e['super_admin_status']) == 'approved').length;
 
-      pendingCount = allApps.where((e) =>
-      _text(e['super_admin_status']) == 'pending'
-      ).length;
+      pendingCount =
+          allApps.where((e) => _text(e['super_admin_status']) == 'pending').length;
 
-      rejectedCount = allApps.where((e) =>
-      _text(e['super_admin_status']) == 'rejected'
-      ).length;
+      rejectedCount =
+          allApps.where((e) => _text(e['super_admin_status']) == 'rejected').length;
 
-      /// 🔥 RECENT APPLICATIONS
       recentApplications = allApps.take(5).toList();
-
     } catch (e) {
-
       debugPrint("DASHBOARD ERROR: $e");
-
       errorMessage = e.toString();
     }
 
@@ -175,184 +145,107 @@ class _SuperAdminDashboardState
     }
   }
 
-  /// 🔥 LOGOUT
   Future<void> logout() async {
-
     await SupabaseConfig.client.auth.signOut();
 
     if (!mounted) return;
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginPage(),
-      ),
-          (route) => false,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (route) => false,
     );
   }
 
-  Widget _statCard(
+  Widget _buildStatBox(
       String title,
       int value,
-      Color color,
       IconData icon,
+      Color color,
       ) {
-
     return Expanded(
-      child: Card(
-
-        elevation: 6,
-
-        shape: RoundedRectangleBorder(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(color: Colors.black12, blurRadius: 4),
+          ],
         ),
-
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-
-          child: Column(
-            children: [
-
-              Icon(
-                icon,
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 30),
+            const SizedBox(height: 10),
+            Text(
+              value.toString(),
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
                 color: color,
-                size: 32,
               ),
-
-              const SizedBox(height: 12),
-
-              Text(
-                value.toString(),
-
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                title,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            Text(title),
+          ],
         ),
       ),
     );
   }
 
-  Widget _moduleCard(
-      String title,
-      IconData icon,
-      Color color,
-      Widget page,
-      ) {
-
+  Widget _serviceButton({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
-
-      borderRadius: BorderRadius.circular(18),
-
-      onTap: () {
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => page,
-          ),
-        );
-      },
-
-      child: Card(
-
-        elevation: 6,
-
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(color: Colors.black12, blurRadius: 4),
+          ],
         ),
-
-        child: Container(
-
-          decoration: BoxDecoration(
-
-            borderRadius: BorderRadius.circular(18),
-
-            gradient: LinearGradient(
-              colors: [
-                color.withOpacity(0.7),
-                color,
-              ],
-            ),
-          ),
-
-          child: Center(
-
-            child: Column(
-
-              mainAxisAlignment:
-              MainAxisAlignment.center,
-
-              children: [
-
-                Icon(
-                  icon,
-                  size: 42,
-                  color: Colors.white,
-                ),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  title,
-
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 34),
+            const SizedBox(height: 8),
+            Text(title,
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w500)),
+          ],
         ),
       ),
     );
   }
 
-  Widget _recentApplicationCard(
-      Map<String, dynamic> app,
-      ) {
-
+  Widget _recentApplicationCard(Map<String, dynamic> app) {
     return Card(
-
-      margin: const EdgeInsets.only(bottom: 10),
-
+      elevation: 3,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: ListTile(
-
         leading: CircleAvatar(
-          backgroundColor: Colors.black87,
+          backgroundColor: Colors.teal,
           child: Text(
             _text(app['type'])[0],
-            style: const TextStyle(
-              color: Colors.white,
-            ),
+            style: const TextStyle(color: Colors.white),
           ),
         ),
-
-        title: Text(
-          _text(app['name']),
-        ),
-
+        title: Text(_text(app['name'])),
         subtitle: Text(
           "${_text(app['type'])} • ${_text(app['department'])}",
         ),
-
         trailing: Chip(
-          label: Text(
-            _text(app['super_admin_status']),
-          ),
+          label: Text(_text(app['super_admin_status'])),
         ),
       ),
     );
@@ -360,43 +253,48 @@ class _SuperAdminDashboardState
 
   @override
   Widget build(BuildContext context) {
-
     if (loading) {
-
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 
-    /// 🚫 BLOCK NON SUPER ADMIN
     if (role != 'super_admin') {
-
       return const Scaffold(
+        body: Center(child: Text("Access Denied")),
+      );
+    }
+
+    if (errorMessage != null) {
+      return Scaffold(
         body: Center(
-          child: Text("Access Denied"),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              "Error:\n$errorMessage",
+              textAlign: TextAlign.center,
+            ),
+          ),
         ),
       );
     }
 
     return Scaffold(
-
       backgroundColor: const Color(0xFFF4F6FA),
 
       appBar: AppBar(
-
-        title: Text("Super Admin - $name"),
-
-        backgroundColor: Colors.black87,
-
+        backgroundColor: Colors.teal,
+        elevation: 0,
+        title: const Text(
+          "Admin Dashboard",
+          style: TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         actions: [
-
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: loadDashboardData,
           ),
-
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: logout,
@@ -404,246 +302,161 @@ class _SuperAdminDashboardState
         ],
       ),
 
-      drawer: Drawer(
-
-        child: ListView(
-
-          children: [
-
-            DrawerHeader(
-
-              decoration: const BoxDecoration(
-                color: Colors.black87,
-              ),
-
-              child: Column(
-
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
-
-                children: [
-
-                  const CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Colors.white,
-                    child: Icon(
-                      Icons.admin_panel_settings,
-                      size: 34,
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Text(
-                    name,
-
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                    ),
-                  ),
-
-                  const SizedBox(height: 5),
-
-                  Text(
-                    role,
-
-                    style: const TextStyle(
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const ListTile(
-              leading: Icon(Icons.dashboard),
-              title: Text("Dashboard"),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.logout),
-              title: const Text("Logout"),
-              onTap: logout,
-            ),
-          ],
-        ),
-      ),
-
-      body: errorMessage != null
-
-          ? Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            "Error:\n$errorMessage",
-            textAlign: TextAlign.center,
-          ),
-        ),
-      )
-
-          : RefreshIndicator(
-
+      body: RefreshIndicator(
         onRefresh: loadDashboardData,
-
-        child: SingleChildScrollView(
-
-          physics:
-          const AlwaysScrollableScrollPhysics(),
-
+        child: ListView(
           padding: const EdgeInsets.all(20),
-
-          child: Column(
-
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
-
-            children: [
-
-              /// 🔥 USER STATISTICS
-              Row(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black12, blurRadius: 6),
+                ],
+              ),
+              child: Row(
                 children: [
-
-                  _statCard(
-                    "Students",
-                    totalStudents,
-                    Colors.blue,
-                    Icons.school,
+                  CircleAvatar(
+                    radius: 32,
+                    backgroundColor: Colors.teal.shade100,
+                    child: const Icon(
+                      Icons.admin_panel_settings,
+                      size: 35,
+                      color: Colors.teal,
+                    ),
                   ),
-
-                  const SizedBox(width: 12),
-
-                  _statCard(
-                    "Admins",
-                    totalAdmins,
-                    Colors.deepPurple,
-                    Icons.admin_panel_settings,
+                  const SizedBox(width: 16),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name,
+                          style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 6),
+                      Text(role,
+                          style: const TextStyle(color: Colors.grey)),
+                    ],
                   ),
                 ],
               ),
+            ),
 
-              const SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-              /// 🔥 APPLICATION STATISTICS
-              Row(
-                children: [
+            const Text("Statistics",
+                style:
+                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
 
-                  _statCard(
-                    "Applications",
-                    totalApplications,
-                    Colors.indigo,
-                    Icons.description,
-                  ),
+            const SizedBox(height: 12),
 
-                  const SizedBox(width: 12),
+            Row(
+              children: [
+                _buildStatBox("Students", totalStudents,
+                    Icons.school, Colors.blue),
+                const SizedBox(width: 12),
+                _buildStatBox("Admins", totalAdmins,
+                    Icons.admin_panel_settings, Colors.deepPurple),
+              ],
+            ),
 
-                  _statCard(
-                    "Approved",
-                    approvedCount,
-                    Colors.green,
-                    Icons.check_circle,
-                  ),
-                ],
-              ),
+            const SizedBox(height: 12),
 
-              const SizedBox(height: 20),
+            Row(
+              children: [
+                _buildStatBox("Applications", totalApplications,
+                    Icons.description, Colors.orange),
+                const SizedBox(width: 12),
+                _buildStatBox("Approved", approvedCount,
+                    Icons.check_circle, Colors.green),
+              ],
+            ),
 
-              Row(
-                children: [
+            const SizedBox(height: 12),
 
-                  _statCard(
-                    "Pending",
-                    pendingCount,
-                    Colors.orange,
-                    Icons.pending,
-                  ),
+            Row(
+              children: [
+                _buildStatBox("Pending", pendingCount,
+                    Icons.pending, Colors.amber),
+                const SizedBox(width: 12),
+                _buildStatBox("Rejected", rejectedCount,
+                    Icons.cancel, Colors.red),
+              ],
+            ),
 
-                  const SizedBox(width: 12),
+            const SizedBox(height: 20),
 
-                  _statCard(
-                    "Rejected",
-                    rejectedCount,
-                    Colors.red,
-                    Icons.cancel,
-                  ),
-                ],
-              ),
+            const Text("Services",
+                style:
+                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
 
-              const SizedBox(height: 30),
+            const SizedBox(height: 18),
 
-              /// 🔥 MODULES
-              GridView.count(
+            _serviceButton(
+              title: "User Management",
+              icon: Icons.people,
+              color: Colors.blue,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const UserManagementPage()),
+                );
+              },
+            ),
 
-                shrinkWrap: true,
+            const SizedBox(height: 16),
 
-                physics:
-                const NeverScrollableScrollPhysics(),
+            _serviceButton(
+              title: "Application List",
+              icon: Icons.verified,
+              color: Colors.green,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          const ApplicationManagementPage()),
+                );
+              },
+            ),
 
-                crossAxisCount: 2,
+            const SizedBox(height: 16),
 
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
+            _serviceButton(
+              title: "Reports",
+              icon: Icons.bar_chart,
+              color: Colors.deepPurple,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const ReportsPage()),
+                );
+              },
+            ),
 
-                children: [
+            const SizedBox(height: 20),
 
-                  _moduleCard(
-                    "User Management",
-                    Icons.people,
-                    Colors.blueGrey,
-                    const UserManagementPage(),
-                  ),
+            const Text("Recent Applications",
+                style:
+                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
 
-                  _moduleCard(
-                    "Final Approval",
-                    Icons.verified,
-                    Colors.green,
-                    const ApplicationManagementPage(),
-                  ),
+            const SizedBox(height: 14),
 
-                  _moduleCard(
-                    "Reports",
-                    Icons.bar_chart,
-                    Colors.teal,
-                    const ReportsPage(),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 30),
-
-              /// 🔥 RECENT APPLICATIONS
-              const Text(
-                "Recent Applications",
-
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              recentApplications.isEmpty
-
-                  ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text(
-                    "No applications found",
-                  ),
-                ),
+            if (recentApplications.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(20),
+                child: Center(child: Text("No applications found")),
               )
-
-                  : Column(
-                children: recentApplications
-                    .map(
-                      (app) =>
-                      _recentApplicationCard(app),
-                )
-                    .toList(),
-              ),
-            ],
-          ),
+            else
+              ...recentApplications
+                  .map((app) => _recentApplicationCard(app))
+                  .toList(),
+          ],
         ),
       ),
     );
