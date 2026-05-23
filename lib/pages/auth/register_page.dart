@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lums/services/supabase_client.dart';
 
-const LinearGradient darkGradient = LinearGradient(
-  colors: [
-    Color(0xFF0F2027),
-    Color(0xFF203A43),
-    Color(0xFF2C5364),
-  ],
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-);
-
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -19,11 +9,13 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
+
   final _formKey = GlobalKey<FormState>();
   final name = TextEditingController();
   final email = TextEditingController();
   final password = TextEditingController();
   final confirm = TextEditingController();
+
   bool loading = false;
 
   final RegExp nameRegex = RegExp(r'^[a-zA-Z ]{4,}$');
@@ -32,6 +24,9 @@ class _RegisterPageState extends State<RegisterPage> {
   final RegExp passwordRegex =
       RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$');
 
+  ////////////////////////////////////////////////////////////
+  /// 🔐 REGISTER FUNCTION (UNCHANGED)
+  ////////////////////////////////////////////////////////////
   Future<void> register() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -49,7 +44,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
       final userId = res.user!.id;
 
-      // 🔥 Insert into PROFILES (IMPORTANT - required by your DB)
       await SupabaseConfig.client.from('profiles').insert({
         'id': userId,
         'name': name.text.trim(),
@@ -57,14 +51,12 @@ class _RegisterPageState extends State<RegisterPage> {
         'role': 'student',
       });
 
-      // 🔥 Insert into STUDENTS (optional but recommended)
       await SupabaseConfig.client.from('students').insert({
         'id': userId,
         'full_name': name.text.trim(),
         'email': email.text.trim(),
       });
 
-      // 🔥 If email confirmation is enabled
       if (res.session == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -99,136 +91,194 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
+  ////////////////////////////////////////////////////////////
+  /// 🎨 UI
+  ////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: darkGradient),
-        child: Column(
-          children: [
-            const Spacer(),
+      backgroundColor: const Color(0xFFF4F6FA),
 
-            Card(
-              color: Colors.black.withOpacity(0.35),
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        'assets/images/logo.png',
-                        width: 250,
-                        height: 200,
-                      ),
-                      const SizedBox(height: 16),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
 
-                      const Text(
-                        "Create Account",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                /// 🔙 BACK
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                ),
 
-                      const SizedBox(height: 24),
+                const SizedBox(height: 10),
 
-                      _input(name, "Full Name", validator: (v) {
-                        if (v == null || v.isEmpty) return "Full Name required";
-                        if (!nameRegex.hasMatch(v)) return "Invalid name";
-                        return null;
-                      }),
-
-                      const SizedBox(height: 12),
-
-                      _input(email, "Email", validator: (v) {
-                        if (v == null || v.isEmpty) return "Email required";
-                        if (!emailRegex.hasMatch(v)) return "Invalid email";
-                        return null;
-                      }),
-
-                      const SizedBox(height: 12),
-
-                      _input(password, "Password",
-                          obscure: true, validator: (v) {
-                        if (v == null || v.isEmpty) return "Password required";
-                        if (!passwordRegex.hasMatch(v)) return "Weak password";
-                        return null;
-                      }),
-
-                      const SizedBox(height: 12),
-
-                      _input(confirm, "Confirm Password",
-                          obscure: true, validator: (v) {
-                        if (v == null || v.isEmpty) {
-                          return "Confirm password required";
-                        }
-                        if (v != password.text) {
-                          return "Passwords do not match";
-                        }
-                        return null;
-                      }),
-
-                      const SizedBox(height: 25),
-
-                      SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: loading ? null : register,
-                          child: loading
-                              ? const CircularProgressIndicator()
-                              : const Text("Register"),
-                        ),
-                      ),
-                    ],
+                /// 🖼️ IMAGE
+                Center(
+                  child: CircleAvatar(
+                    radius: 70,
+                    backgroundColor: Colors.grey.shade200,
+                    child: const Icon(
+                      Icons.person_add,
+                      size: 60,
+                      color: Colors.grey,
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            const Spacer(),
+                const SizedBox(height: 20),
 
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  "Already have an account? Login",
-                  style: TextStyle(color: Colors.white70),
+                /// TITLE
+                const Center(
+                  child: Text(
+                    "Student Registration",
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
+
+                const SizedBox(height: 6),
+
+                const Center(
+                  child: Text(
+                    "Create your student account",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+
+                /// NAME
+                const Text("Full Name :"),
+                const SizedBox(height: 8),
+                _inputField(name, validator: (v) {
+                  if (v == null || v.isEmpty) return "Full Name required";
+                  if (!nameRegex.hasMatch(v)) return "Invalid name";
+                  return null;
+                }),
+
+                const SizedBox(height: 20),
+
+                /// EMAIL
+                const Text("Email Address :"),
+                const SizedBox(height: 8),
+                _inputField(email, validator: (v) {
+                  if (v == null || v.isEmpty) return "Email required";
+                  if (!emailRegex.hasMatch(v)) return "Invalid email";
+                  return null;
+                }),
+
+                const SizedBox(height: 20),
+
+                /// PASSWORD
+                const Text("Password :"),
+                const SizedBox(height: 8),
+                _inputField(password,
+                    obscure: true,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return "Password required";
+                      if (!passwordRegex.hasMatch(v)) return "Weak password";
+                      return null;
+                    }),
+
+                const SizedBox(height: 20),
+
+                /// CONFIRM
+                const Text("Confirm Password :"),
+                const SizedBox(height: 8),
+                _inputField(confirm,
+                    obscure: true,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) {
+                        return "Confirm password required";
+                      }
+                      if (v != password.text) {
+                        return "Passwords do not match";
+                      }
+                      return null;
+                    }),
+
+                const SizedBox(height: 30),
+
+                /// BUTTON
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.teal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: loading ? null : register,
+                    child: loading
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text(
+                            "Register",
+                            style: TextStyle(fontSize: 16),
+                          ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                /// LOGIN LINK
+                Center(
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Text.rich(
+                      TextSpan(
+                        text: "Already have account ? ",
+                        children: [
+                          TextSpan(
+                            text: "login here",
+                            style: TextStyle(
+                              decoration: TextDecoration.underline,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 30),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _input(TextEditingController ctrl, String label,
+  ////////////////////////////////////////////////////////////
+  /// INPUT FIELD
+  ////////////////////////////////////////////////////////////
+  Widget _inputField(TextEditingController controller,
       {bool obscure = false,
       String? Function(String?)? validator}) {
-    return TextFormField(
-      controller: ctrl,
-      obscureText: obscure,
-      style: const TextStyle(color: Colors.white),
-      validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.white30),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.tealAccent),
-          borderRadius: BorderRadius.circular(10),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 4)
+        ],
+      ),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscure,
+        validator: validator,
+        decoration: const InputDecoration(
+          contentPadding: EdgeInsets.symmetric(horizontal: 12),
+          border: InputBorder.none,
         ),
       ),
     );

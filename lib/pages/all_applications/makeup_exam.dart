@@ -159,7 +159,7 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
 
       appBar: AppBar(
         title: const Text("Makeup Exam"),
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: const Color.fromARGB(231, 0, 150, 135),
       ),
 
       body: SingleChildScrollView(
@@ -214,7 +214,7 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
                     child: ElevatedButton(
                       onPressed: loading ? null : submit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.deepPurple,
+                        backgroundColor: const Color.fromARGB(227, 0, 150, 135),
                       ),
                       child: loading
                           ? const CircularProgressIndicator()

@@ -51,7 +51,6 @@ class _BusBookingPageState extends State<BusBookingPage> {
     "Admin Building"
   ];
 
-  /// 📅 DATE PICKER
   Future<void> _pickTravelDate() async {
     DateTime? picked = await showDatePicker(
       context: context,
@@ -67,7 +66,6 @@ class _BusBookingPageState extends State<BusBookingPage> {
     }
   }
 
-  /// 🚀 SUBMIT TO SUPABASE
   Future<void> _submitApplication() async {
     if (!_formKey.currentState!.validate() || travelDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -95,26 +93,18 @@ class _BusBookingPageState extends State<BusBookingPage> {
         'travel_date': travelDate!.toIso8601String(),
         'seat_count': int.parse(seatCountController.text),
         'purpose': purposeController.text.trim(),
-
-        // 🔥 APPROVAL FLOW
         'dept_status': 'pending',
         'super_admin_status': 'pending',
       });
 
-      setState(() {
-        deptStatus = "pending";
-        superAdminStatus = "pending";
-      });
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Submitted to Department"),
-          backgroundColor: Colors.green,
+          content: Text("Submitted Successfully"),
+          backgroundColor: Colors.teal,
         ),
       );
 
       _clearForm();
-
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error: $e")),
@@ -148,148 +138,155 @@ class _BusBookingPageState extends State<BusBookingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F6FB),
+      backgroundColor: const Color(0xFFF4F7FB),
 
-      /// 🔥 BACK BUTTON ADDED
       appBar: AppBar(
-        title: const Text("Bus Booking"),
-        backgroundColor: Colors.blueAccent,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context); // back to dashboard
-          },
+        elevation: 0,
+        backgroundColor: Colors.teal,
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: const Text(
+          "Bus Booking",
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
 
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
 
-        child: Card(
-          elevation: 6,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-
-            child: Form(
-              key: _formKey,
-
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-
+              /// CARD
+              _sectionCard(
+                title: "Student Info",
                 children: [
-
-                  const Text("Student Info",
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-
-                  const SizedBox(height: 15),
-
                   _field("Full Name", nameController),
                   _field("Student ID", idController),
                   _field("Department", departmentController),
                   _field("Phone", phoneController),
-
-                  const SizedBox(height: 20),
-
-                  const Text("Travel Info",
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-
-                  const SizedBox(height: 15),
-
-                  _dropdown("Event", events, selectedEvent,
-                      (v) => setState(() => selectedEvent = v!)),
-
-                  _dropdown("Route", routes, selectedRoute,
-                      (v) => setState(() => selectedRoute = v!)),
-
-                  _dropdown("Pickup", pickupPoints, selectedPickup,
-                      (v) => setState(() => selectedPickup = v!)),
-
-                  const SizedBox(height: 10),
-
-                  GestureDetector(
-                    onTap: _pickTravelDate,
-                    child: _dateBox(),
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  _field("Seat Count", seatCountController,
-                      type: TextInputType.number),
-
-                  _field("Purpose", purposeController, max: 3),
-
-                  const SizedBox(height: 25),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: loading ? null : _submitApplication,
-                      child: loading
-                          ? const CircularProgressIndicator()
-                          : const Text("Submit"),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  _statusBox(),
                 ],
               ),
-            ),
+
+              _sectionCard(
+                title: "Travel Info",
+                children: [
+                  _dropdown("Event", events, selectedEvent,
+                      (v) => setState(() => selectedEvent = v!)),
+                  _dropdown("Route", routes, selectedRoute,
+                      (v) => setState(() => selectedRoute = v!)),
+                  _dropdown("Pickup", pickupPoints, selectedPickup,
+                      (v) => setState(() => selectedPickup = v!)),
+                  _dateBox(),
+                  _field("Seat Count", seatCountController,
+                      type: TextInputType.number),
+                  _field("Purpose", purposeController, max: 3),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              /// BUTTON
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: loading ? null : _submitApplication,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.teal,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: loading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          "Submit Application",
+                          style: TextStyle(fontSize: 16),
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              _statusBox(),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionCard({required String title, required List<Widget> children}) {
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.only(bottom: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 10),
+            ...children,
+          ],
         ),
       ),
     );
   }
 
   Widget _dateBox() {
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            travelDate == null
-                ? "Select Date"
-                : "${travelDate!.day}/${travelDate!.month}/${travelDate!.year}",
-          ),
-          const Icon(Icons.calendar_today),
-        ],
+    return GestureDetector(
+      onTap: _pickTravelDate,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 15),
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              travelDate == null
+                  ? "Select Travel Date"
+                  : "${travelDate!.day}/${travelDate!.month}/${travelDate!.year}",
+            ),
+            const Icon(Icons.calendar_today, color: Colors.teal),
+          ],
+        ),
       ),
     );
   }
 
   Widget _statusBox() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: Colors.orange.shade100,
-        borderRadius: BorderRadius.circular(10),
+        color: Colors.teal.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Icon(Icons.info, color: Colors.orange),
+              const Icon(Icons.approval, color: Colors.white),
               const SizedBox(width: 10),
-              Expanded(child: Text("Dept: $deptStatus")),
+              Expanded(child: Text("Department: $deptStatus")),
             ],
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.admin_panel_settings, color: Colors.blue),
+              const Icon(Icons.verified_user, color: Colors.teal),
               const SizedBox(width: 10),
               Expanded(child: Text("Super Admin: $superAdminStatus")),
             ],
@@ -310,8 +307,12 @@ class _BusBookingPageState extends State<BusBookingPage> {
         validator: (v) => v == null || v.isEmpty ? "$label required" : null,
         decoration: InputDecoration(
           labelText: label,
+          filled: true,
+          fillColor: Colors.grey.shade100,
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10)),
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );
@@ -322,15 +323,19 @@ class _BusBookingPageState extends State<BusBookingPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: DropdownButtonFormField<String>(
-        initialValue: value,
+        value: value,
         items: items
             .map((e) => DropdownMenuItem(value: e, child: Text(e)))
             .toList(),
         onChanged: onChanged,
         decoration: InputDecoration(
           labelText: label,
+          filled: true,
+          fillColor: Colors.grey.shade100,
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10)),
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );

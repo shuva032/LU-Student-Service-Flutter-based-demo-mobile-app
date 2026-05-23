@@ -14,11 +14,11 @@ class WelcomePage extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Image.asset(
-                'assets/images/welcome.png',
-                height: 220,
-                fit: BoxFit.cover,
-              ),
+              Image.network( 
+              'https://static.vecteezy.com/system/resources/previews/044/856/360/non_2x/a-woman-using-a-laptop-surrounded-by-business-icons-minimal-style-flat-cartoon-colored-illustration-vector.jpg',
+              height: 250,
+               fit: BoxFit.contain,
+               ),
               const SizedBox(height: 20),
               const Text(
                 'Welcome to\nLU Student Service 💐',
@@ -54,7 +54,7 @@ class WelcomePage extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
-                  Navigator.pushReplacementNamed(context, '/dashboard');
+                  Navigator.pushReplacementNamed(context, '/become');
                 },
                 child: const Text(
                   'GET STARTED',

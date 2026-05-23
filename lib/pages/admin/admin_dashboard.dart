@@ -408,7 +408,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
         title: Text("Department Head - $name ($department)"),
-        backgroundColor: Colors.indigo,
+        backgroundColor: const Color.fromARGB(206, 4, 106, 96),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),

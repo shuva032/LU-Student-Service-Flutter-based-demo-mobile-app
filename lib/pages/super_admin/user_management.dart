@@ -188,7 +188,7 @@ class _UserManagementPageState
 
         title: const Text("User Management"),
 
-        backgroundColor: Colors.black87,
+        backgroundColor: const Color.fromARGB(229, 15, 117, 107),
 
         actions: [
 
