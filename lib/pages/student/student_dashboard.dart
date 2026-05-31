@@ -11,15 +11,13 @@ class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
 
   @override
-  State<StudentDashboardPage> createState() =>
-      _StudentDashboardPageState();
+  State<StudentDashboardPage> createState() => _StudentDashboardPageState();
 }
 
-class _StudentDashboardPageState
-    extends State<StudentDashboardPage> {
-
+class _StudentDashboardPageState extends State<StudentDashboardPage> {
   String userName = "";
   String role = "";
+  String email = "";
 
   int totalApplications = 0;
   int pendingApplications = 0;
@@ -52,6 +50,8 @@ class _StudentDashboardPageState
 
     if (user == null) return;
 
+    email = user.email ?? '';
+
     final data = await SupabaseConfig.client
         .from('profiles')
         .select()
@@ -60,12 +60,13 @@ class _StudentDashboardPageState
 
     if (data == null) return;
 
-    userName = data['name'] ?? '';
-    role = data['role'] ?? '';
+    setState(() {
+      userName = data['name'] ?? '';
+      role = data['role'] ?? '';
+    });
   }
 
   Future<void> loadStats() async {
-
     final user = SupabaseConfig.client.auth.currentUser;
 
     if (user == null) return;
@@ -90,29 +91,21 @@ class _StudentDashboardPageState
         .select('dept_status')
         .eq('user_id', user.id);
 
-    final all = [
-      ...gallery,
-      ...bus,
-      ...exam,
-      ...payment,
-    ];
+    final all = [...gallery, ...bus, ...exam, ...payment];
 
     totalApplications = all.length;
 
-    pendingApplications =
-        all.where(
-          (e) => e['dept_status'] == 'pending',
-        ).length;
+    pendingApplications = all
+        .where((e) => e['dept_status'] == 'pending')
+        .length;
 
-    approvedApplications =
-        all.where(
-          (e) => e['dept_status'] == 'approved',
-        ).length;
+    approvedApplications = all
+        .where((e) => e['dept_status'] == 'approved')
+        .length;
 
-    rejectedApplications =
-        all.where(
-          (e) => e['dept_status'] == 'rejected',
-        ).length;
+    rejectedApplications = all
+        .where((e) => e['dept_status'] == 'rejected')
+        .length;
   }
 
   ////////////////////////////////////////////////////////////
@@ -120,77 +113,50 @@ class _StudentDashboardPageState
   ////////////////////////////////////////////////////////////
 
   Future<void> logout() async {
-
     await SupabaseConfig.client.auth.signOut();
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-
     if (isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (role != 'student') {
-      return const Scaffold(
-        body: Center(
-          child: Text("Access Denied"),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text("Access Denied")));
     }
 
     return Scaffold(
-
       backgroundColor: const Color(0xFFF4F6FA),
 
       ////////////////////////////////////////////////////////////
       /// 🔥 DRAWER
       ////////////////////////////////////////////////////////////
-
       drawer: Drawer(
-
         child: ListView(
           padding: EdgeInsets.zero,
 
           children: [
-
             DrawerHeader(
-
-              decoration: const BoxDecoration(
-                color: Colors.teal,
-              ),
+              decoration: const BoxDecoration(color: Colors.teal),
 
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
 
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
-
-                mainAxisAlignment:
-                MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.end,
 
                 children: [
-
                   const CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white,
 
-                    child: Icon(
-                      Icons.person,
-                      size: 32,
-                      color: Colors.teal,
-                    ),
+                    child: Icon(Icons.person, size: 32, color: Colors.teal),
                   ),
 
                   const SizedBox(height: 12),
@@ -207,13 +173,7 @@ class _StudentDashboardPageState
 
                   const SizedBox(height: 4),
 
-                  Text(
-                    role,
-
-                    style: const TextStyle(
-                      color: Colors.white70,
-                    ),
-                  ),
+                  Text(role, style: const TextStyle(color: Colors.white70)),
                 ],
               ),
             ),
@@ -235,27 +195,19 @@ class _StudentDashboardPageState
       ////////////////////////////////////////////////////////////
       /// 🔥 APP BAR
       ////////////////////////////////////////////////////////////
-
       appBar: AppBar(
-
         backgroundColor: Colors.teal,
 
         title: const Text(
           "Student Dashboard",
 
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
 
         /// 🔥 MENU ICON
         leading: Builder(
           builder: (context) => IconButton(
-            icon: const Icon(
-              Icons.menu,
-              color: Colors.white,
-            ),
+            icon: const Icon(Icons.menu, color: Colors.white),
 
             onPressed: () {
               Scaffold.of(context).openDrawer();
@@ -264,12 +216,8 @@ class _StudentDashboardPageState
         ),
 
         actions: [
-
           IconButton(
-            icon: const Icon(
-              Icons.logout,
-              color: Colors.white,
-            ),
+            icon: const Icon(Icons.logout, color: Colors.white),
 
             onPressed: logout,
           ),
@@ -279,50 +227,35 @@ class _StudentDashboardPageState
       ////////////////////////////////////////////////////////////
       /// 🔥 BODY
       ////////////////////////////////////////////////////////////
-
       body: SingleChildScrollView(
-
         padding: const EdgeInsets.all(16),
 
         child: Column(
-
-          crossAxisAlignment:
-          CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-
             //////////////////////////////////////////////////////
             /// 👤 PROFILE CARD
             //////////////////////////////////////////////////////
-
             Container(
-
               padding: const EdgeInsets.all(16),
 
               decoration: BoxDecoration(
-
                 color: Colors.white,
 
-                borderRadius:
-                BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(15),
 
                 boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 5,
-                  )
+                  BoxShadow(color: Colors.black12, blurRadius: 5),
                 ],
               ),
 
               child: Row(
-
                 children: [
-
                   const CircleAvatar(
                     radius: 30,
 
-                    backgroundColor:
-                    Color(0xFFE8D9FF),
+                    backgroundColor: Color(0xFFE8D9FF),
 
                     child: Icon(
                       Icons.person,
@@ -334,15 +267,11 @@ class _StudentDashboardPageState
                   const SizedBox(width: 16),
 
                   Column(
-
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
 
                     children: [
-
                       Text(
-                        userName,
-
+                        "Name: $userName",
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -352,30 +281,21 @@ class _StudentDashboardPageState
                       const SizedBox(height: 8),
 
                       Row(
-                        children: const [
+                        children: [
+                          const Icon(Icons.email, size: 16),
 
-                          Icon(Icons.email, size: 16),
+                          const SizedBox(width: 6),
 
-                          SizedBox(width: 6),
-
-                          Text("student@email.com"),
+                          Text(
+                            SupabaseConfig.client.auth.currentUser?.email ?? '',
+                          ),
                         ],
                       ),
 
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 12 ),
 
-                      Row(
-                        children: const [
-
-                          Icon(Icons.phone, size: 16),
-
-                          SizedBox(width: 6),
-
-                          Text("+880xxxxxxxxxx"),
-                        ],
-                      ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
@@ -385,27 +305,17 @@ class _StudentDashboardPageState
             //////////////////////////////////////////////////////
             /// 📊 BOOKING STATUS
             //////////////////////////////////////////////////////
-
             const Text(
               "Booking Status",
 
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
             const SizedBox(height: 10),
 
             Row(
               children: [
-
-                _statusBox(
-                  "Total",
-                  totalApplications,
-                  Icons.list,
-                  Colors.blue,
-                ),
+                _statusBox("Total", totalApplications, Icons.list, Colors.blue),
 
                 _statusBox(
                   "Pending",
@@ -435,14 +345,10 @@ class _StudentDashboardPageState
             //////////////////////////////////////////////////////
             /// 🧾 SERVICES
             //////////////////////////////////////////////////////
-
             const Text(
               "Services",
 
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
             const SizedBox(height: 10),
@@ -484,73 +390,42 @@ class _StudentDashboardPageState
   /// 📊 STATUS BOX
   ////////////////////////////////////////////////////////////
 
-  Widget _statusBox(
-      String title,
-      int count,
-      IconData icon,
-      Color color,
-      ) {
-
+  Widget _statusBox(String title, int count, IconData icon, Color color) {
     return Expanded(
-
       child: Container(
-
-        margin: const EdgeInsets.symmetric(
-          horizontal: 4,
-        ),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
 
         padding: const EdgeInsets.all(10),
 
         decoration: BoxDecoration(
-
           color: Colors.white,
 
-          borderRadius:
-          BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12),
 
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 4,
-            )
-          ],
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
         ),
 
         child: Column(
-
           children: [
-
-            Text(
-              title,
-              style: const TextStyle(fontSize: 12),
-            ),
+            Text(title, style: const TextStyle(fontSize: 12)),
 
             const SizedBox(height: 5),
 
             Row(
-
-              mainAxisAlignment:
-              MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
 
               children: [
-
-                Icon(
-                  icon,
-                  color: color,
-                  size: 18,
-                ),
+                Icon(icon, color: color, size: 18),
 
                 const SizedBox(width: 5),
 
                 Text(
                   count.toString(),
 
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],
-            )
+            ),
           ],
         ),
       ),
@@ -561,69 +436,34 @@ class _StudentDashboardPageState
   /// 🧾 SERVICE TILE
   ////////////////////////////////////////////////////////////
 
-  Widget _serviceTile(
-      String title,
-      IconData icon,
-      Color color,
-      Widget page,
-      ) {
-
+  Widget _serviceTile(String title, IconData icon, Color color, Widget page) {
     return InkWell(
-
       onTap: () {
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => page,
-          ),
-        );
+        Navigator.push(context, MaterialPageRoute(builder: (_) => page));
       },
 
       child: Container(
-
         margin: const EdgeInsets.only(bottom: 12),
 
-        padding: const EdgeInsets.symmetric(
-          vertical: 14,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 14),
 
         decoration: BoxDecoration(
-
           color: Colors.white,
 
-          borderRadius:
-          BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(15),
 
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 4,
-            )
-          ],
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
         ),
 
         child: Row(
-
-          mainAxisAlignment:
-          MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
 
           children: [
-
-            Icon(
-              icon,
-              color: color,
-            ),
+            Icon(icon, color: color),
 
             const SizedBox(width: 10),
 
-            Text(
-              title,
-
-              style: const TextStyle(
-                fontSize: 16,
-              ),
-            ),
+            Text(title, style: const TextStyle(fontSize: 16)),
           ],
         ),
       ),
