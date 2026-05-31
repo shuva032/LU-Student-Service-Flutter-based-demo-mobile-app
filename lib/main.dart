@@ -6,7 +6,7 @@ import 'package:lums/services/supabase_client.dart';
 
 /// START PAGES
 import 'package:lums/pages/startpage/welcome_page.dart';
-import 'package:lums/pages/startpage/become_page.dart';
+//import 'package:lums/pages/startpage/become_page.dart';
 
 /// AUTH PAGES
 import 'package:lums/pages/auth/login_page.dart';
@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
 
         /// START PAGES
         '/welcome': (context) => const WelcomePage(),
-        '/become': (context) => const BecomePage(),
+  //      '/become': (context) => const BecomePage(),
 
         /// AUTH
         '/login': (context) => const LoginPage(),

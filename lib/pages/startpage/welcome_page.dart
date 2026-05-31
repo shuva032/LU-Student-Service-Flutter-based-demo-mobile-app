@@ -54,7 +54,7 @@ class WelcomePage extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
-                  Navigator.pushReplacementNamed(context, '/become');
+                  Navigator.pushReplacementNamed(context, '/login');
                 },
                 child: const Text(
                   'GET STARTED',

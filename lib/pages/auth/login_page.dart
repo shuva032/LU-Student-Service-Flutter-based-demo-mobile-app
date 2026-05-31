@@ -102,11 +102,7 @@ class _LoginState extends State<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
-                /// 🔙 BACK BUTTON
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back),
-                ),
+            
 
                 const SizedBox(height: 10),
 

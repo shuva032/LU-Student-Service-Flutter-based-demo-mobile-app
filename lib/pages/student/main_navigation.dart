@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
- 
-import 'package:lums/pages/student/student_dashboard_page.dart';
 import 'package:lums/pages/student/student_applications_page.dart';
-import 'package:lums/pages/student/student_dashboard.dart'; // ✅ FIX 1: IMPORT
- 
-import 'student_dashboard.dart';
-import 'student_applications_page.dart';
+import 'package:lums/pages/student/student_dashboard.dart';
  
 
 class MainNavigationPage extends StatefulWidget {
@@ -26,13 +21,7 @@ class _MainNavigationPageState
     StudentDashboardPage(),
     StudentApplicationsPage(),
     StudentDashboardPage(),
- 
-  final List<Widget> pages = [
-
-    const StudentDashboardPage(),
-
-    const StudentApplicationsPage(),
-   ];
+  ];
 
   @override
   Widget build(BuildContext context) {
