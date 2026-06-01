@@ -21,7 +21,7 @@ class _LoginState extends State<LoginPage> {
   bool isLoading = false;
 
   ////////////////////////////////////////////////////////////
-  /// 🔐 LOGIN FUNCTION (UNCHANGED)
+  ///  LOGIN FUNCTION
   ////////////////////////////////////////////////////////////
   Future<void> signIn() async {
     if (!_formKey.currentState!.validate()) return;
@@ -106,20 +106,20 @@ class _LoginState extends State<LoginPage> {
 
                 const SizedBox(height: 10),
 
-                /// 🖼️ TOP ICON / IMAGE
+                ///  TOP ICON / IMAGE
                Center(
                 child: CircleAvatar(
                   radius: 70,
                   backgroundColor: Colors.grey.shade200,
                   backgroundImage: const NetworkImage(
-                    'https://cdn.dribbble.com/userupload/24923465/file/original-51ddb71cc2869cb7affa15794700afc9.jpg?resize=752x&vertical=center',
+                    'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/logo.png',
                      ),
                      ),
                      ),
 
                 const SizedBox(height: 20),
 
-                /// 🔤 TITLE
+                ///  TITLE
                 const Center(
                   child: Text(
                     "Login",
