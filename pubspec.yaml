@@ -1,4 +1,4 @@
-name: lums
+name: luss
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -34,8 +34,14 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  supabase_flutter: ^2.12.0
+  supabase_flutter: ^2.14.1
   flutter_dotenv: ^6.0.1
+  image_picker: ^1.2.2
+
+  pdf: ^3.11.0
+  printing: ^5.13.0
+  http: ^1.2.2
+  universal_html: ^2.2.4
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +72,7 @@ flutter:
   assets:
     - assets/images/welcome.png
     - assets/images/logo.png
+    - assets/images/backgroundd.png
 
 
   # An image asset can refer to one or more resolution-specific "variants", see

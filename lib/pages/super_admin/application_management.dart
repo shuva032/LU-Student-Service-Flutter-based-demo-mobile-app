@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 class ApplicationManagementPage extends StatefulWidget {
   const ApplicationManagementPage({super.key});
@@ -40,11 +40,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
         .toList();
 
     return list
-        .map((row) => {
-              ...row,
-              'type': 'Gallery',
-              'table': 'gallery_bookings',
-            })
+        .map((row) => {...row, 'type': 'Gallery', 'table': 'gallery_bookings'})
         .toList();
   }
 
@@ -59,11 +55,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
         .toList();
 
     return list
-        .map((row) => {
-              ...row,
-              'type': 'Bus',
-              'table': 'bus_bookings',
-            })
+        .map((row) => {...row, 'type': 'Bus', 'table': 'bus_bookings'})
         .toList();
   }
 
@@ -78,11 +70,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
         .toList();
 
     return list
-        .map((row) => {
-              ...row,
-              'type': 'Exam',
-              'table': 'makeup_exams',
-            })
+        .map((row) => {...row, 'type': 'Exam', 'table': 'makeup_exams'})
         .toList();
   }
 
@@ -97,11 +85,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
         .toList();
 
     return list
-        .map((row) => {
-              ...row,
-              'type': 'Payment',
-              'table': 'partial_payments',
-            })
+        .map((row) => {...row, 'type': 'Payment', 'table': 'partial_payments'})
         .toList();
   }
 
@@ -127,14 +111,11 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
       final allApps = results.expand((e) => e).toList();
 
       applications = allApps.where((app) {
-        final deptStatus =
-            _text(app['dept_status']).toLowerCase();
-        final superAdminStatus =
-            _text(app['super_admin_status']).toLowerCase();
+        final deptStatus = _text(app['dept_status']).toLowerCase();
+        final superAdminStatus = _text(app['super_admin_status']).toLowerCase();
         final type = _text(app['type']);
 
-        final typeMatch =
-            selectedType == 'All' || selectedType == type;
+        final typeMatch = selectedType == 'All' || selectedType == type;
 
         return deptStatus == 'approved' &&
             superAdminStatus == 'pending' &&
@@ -153,10 +134,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
     }
   }
 
-  Future<void> updateStatus(
-    Map<String, dynamic> app,
-    String status,
-  ) async {
+  Future<void> updateStatus(Map<String, dynamic> app, String status) async {
     final table = _text(app['table']);
 
     if (table.isEmpty || table == '-') return;
@@ -168,27 +146,19 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
           .eq('id', app['id']);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Application $status successfully"),
-        ),
+        SnackBar(content: Text("Application $status successfully")),
       );
 
       await loadApplications();
     } catch (e) {
       debugPrint("UPDATE STATUS ERROR: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Failed to update status: $e"),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to update status: $e")));
     }
   }
 
-  Widget _infoRow(
-    IconData icon,
-    String label,
-    dynamic value,
-  ) {
+  Widget _infoRow(IconData icon, String label, dynamic value) {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(
@@ -211,10 +181,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
     return Chip(
       label: Text("$label: $value"),
       backgroundColor: color.withOpacity(0.12),
-      labelStyle: TextStyle(
-        color: color,
-        fontWeight: FontWeight.w600,
-      ),
+      labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
       side: BorderSide(color: color.withOpacity(0.25)),
     );
   }
@@ -226,9 +193,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
     return Card(
       elevation: 5,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -256,11 +221,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _statusChip(
-                  "Dept",
-                  _text(app['dept_status']),
-                  Colors.orange,
-                ),
+                _statusChip("Dept", _text(app['dept_status']), Colors.orange),
                 _statusChip(
                   "Super Admin",
                   _text(app['super_admin_status']),
@@ -285,19 +246,31 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
               _infoRow(Icons.alt_route, "Route", app['route']),
               _infoRow(Icons.location_on, "Pickup Point", app['pickup_point']),
               _infoRow(Icons.calendar_today, "Travel Date", app['travel_date']),
-              _infoRow(Icons.confirmation_number, "Seat Count", app['seat_count']),
+              _infoRow(
+                Icons.confirmation_number,
+                "Seat Count",
+                app['seat_count'],
+              ),
               _infoRow(Icons.notes, "Purpose", app['purpose']),
             ] else if (type == 'Exam') ...[
               _infoRow(Icons.class_, "Semester", app['semester']),
               _infoRow(Icons.code, "Course Code", app['course_code']),
               _infoRow(Icons.menu_book, "Course Title", app['course_title']),
-              _infoRow(Icons.calendar_today, "Missed Exam Date", app['missed_exam_date']),
+              _infoRow(
+                Icons.calendar_today,
+                "Missed Exam Date",
+                app['missed_exam_date'],
+              ),
               _infoRow(Icons.notes, "Reason", app['reason']),
             ] else if (type == 'Payment') ...[
               _infoRow(Icons.class_, "Semester", app['semester']),
               _infoRow(Icons.attach_money, "Total Fee", app['total_fee']),
               _infoRow(Icons.payments, "Paid Amount", app['paid_amount']),
-              _infoRow(Icons.request_page, "Requested Amount", app['requested_amount']),
+              _infoRow(
+                Icons.request_page,
+                "Requested Amount",
+                app['requested_amount'],
+              ),
               _infoRow(Icons.notes, "Reason", app['reason']),
             ],
 
@@ -351,76 +324,74 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      "Error loading applications:\n$errorMessage",
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                )
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: DropdownButtonFormField<String>(
-                        value: selectedType,
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'All',
-                            child: Text('All Applications'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Gallery',
-                            child: Text('Gallery Booking'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Bus',
-                            child: Text('Bus Booking'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Exam',
-                            child: Text('Makeup Exam'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Payment',
-                            child: Text('Partial Payment'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value == null) return;
-                          setState(() {
-                            selectedType = value;
-                          });
-                          loadApplications();
-                        },
-                        decoration: InputDecoration(
-                          labelText: "Filter by Application Type",
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  "Error loading applications:\n$errorMessage",
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: DropdownButtonFormField<String>(
+                    value: selectedType,
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'All',
+                        child: Text('All Applications'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Gallery',
+                        child: Text('Gallery Booking'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Bus',
+                        child: Text('Bus Booking'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Exam',
+                        child: Text('Makeup Exam'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Payment',
+                        child: Text('Partial Payment'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setState(() {
+                        selectedType = value;
+                      });
+                      loadApplications();
+                    },
+                    decoration: InputDecoration(
+                      labelText: "Filter by Application Type",
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    Expanded(
-                      child: applications.isEmpty
-                          ? const Center(
-                              child: Text("No pending applications"),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.all(12),
-                              itemCount: applications.length,
-                              itemBuilder: (context, index) {
-                                final app = applications[index];
-                                return _buildApplicationCard(app);
-                              },
-                            ),
-                    ),
-                  ],
+                  ),
                 ),
+                Expanded(
+                  child: applications.isEmpty
+                      ? const Center(child: Text("No pending applications"))
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(12),
+                          itemCount: applications.length,
+                          itemBuilder: (context, index) {
+                            final app = applications[index];
+                            return _buildApplicationCard(app);
+                          },
+                        ),
+                ),
+              ],
+            ),
     );
   }
 }

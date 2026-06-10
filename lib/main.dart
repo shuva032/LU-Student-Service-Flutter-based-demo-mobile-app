@@ -2,26 +2,26 @@
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 /// START PAGES
-import 'package:lums/pages/startpage/welcome_page.dart';
+import 'package:luss/pages/startpage/welcome_page.dart';
 //import 'package:lums/pages/startpage/become_page.dart';
 
 /// AUTH PAGES
-import 'package:lums/pages/auth/login_page.dart';
-import 'package:lums/pages/auth/register_page.dart';
+import 'package:luss/pages/auth/login_page.dart';
+import 'package:luss/pages/auth/register_page.dart';
 
 /// DASHBOARDS
-import 'package:lums/pages/student/student_dashboard.dart';
-import 'package:lums/pages/admin/admin_dashboard.dart';
-import 'package:lums/pages/super_admin/super_admin_dashboard.dart';
+import 'package:luss/pages/student/student_dashboard.dart';
+import 'package:luss/pages/admin/admin_dashboard.dart';
+import 'package:luss/pages/super_admin/super_admin_dashboard.dart';
 
 /// APPLICATION PAGES
-import 'package:lums/pages/all_applications/gallery_booking.dart';
-import 'package:lums/pages/all_applications/makeup_exam.dart';
-import 'package:lums/pages/all_applications/partial_payment.dart';
-import 'package:lums/pages/all_applications/bus_booking.dart';
+import 'package:luss/pages/all_applications/gallery_booking.dart';
+import 'package:luss/pages/all_applications/makeup_exam.dart';
+import 'package:luss/pages/all_applications/partial_payment.dart';
+import 'package:luss/pages/all_applications/bus_booking.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,12 +45,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'LU Management System',
+      title: 'LU Student Services',
 
       ////////////////////////////////////////////////////////////
       /// THEME
       ////////////////////////////////////////////////////////////
-
       theme: ThemeData(
         primaryColor: const Color(0xFF367CFF),
 
@@ -65,18 +64,15 @@ class MyApp extends StatelessWidget {
       ////////////////////////////////////////////////////////////
       /// APP START PAGE
       ////////////////////////////////////////////////////////////
-
       home: const WelcomePage(),
 
       ////////////////////////////////////////////////////////////
       /// ROUTES
       ////////////////////////////////////////////////////////////
-
       routes: {
-
         /// START PAGES
         '/welcome': (context) => const WelcomePage(),
-  //      '/become': (context) => const BecomePage(),
+        //      '/become': (context) => const BecomePage(),
 
         /// AUTH
         '/login': (context) => const LoginPage(),
@@ -112,7 +108,6 @@ class AuthGate extends StatefulWidget {
 }
 
 class _AuthGateState extends State<AuthGate> {
-
   bool isLoading = true;
   Widget? nextPage;
 
@@ -127,12 +122,10 @@ class _AuthGateState extends State<AuthGate> {
   ////////////////////////////////////////////////////////////
 
   Future<void> checkUser() async {
-
     final session = SupabaseConfig.client.auth.currentSession;
 
     /// NOT LOGGED IN
     if (session == null) {
-
       nextPage = const LoginPage();
 
       setState(() => isLoading = false);
@@ -141,7 +134,6 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     try {
-
       final userId = session.user.id;
 
       final profile = await SupabaseConfig.client
@@ -159,24 +151,15 @@ class _AuthGateState extends State<AuthGate> {
       ////////////////////////////////////////////////////////////
 
       if (role == 'super_admin') {
-
         nextPage = const SuperAdminDashboard();
-
       } else if (role == 'admin') {
-
         nextPage = const AdminDashboardPage();
-
       } else if (role == 'student') {
-
         nextPage = const StudentDashboardPage();
-
       } else {
-
         nextPage = const LoginPage();
       }
-
     } catch (e) {
-
       print("AUTH ERROR: $e");
 
       nextPage = const LoginPage();
@@ -191,14 +174,8 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-
     if (isLoading) {
-
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return nextPage!;

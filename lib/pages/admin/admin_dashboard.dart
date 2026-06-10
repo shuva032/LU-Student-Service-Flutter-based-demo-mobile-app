@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
-import 'package:lums/pages/auth/login_page.dart';
+import 'package:luss/services/supabase_client.dart';
+import 'package:luss/pages/auth/login_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -53,11 +53,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         .toList();
 
     return list
-        .map((row) => {
-              ...row,
-              'type': typeName,
-              'table': tableName,
-            })
+        .map((row) => {...row, 'type': typeName, 'table': tableName})
         .toList();
   }
 
@@ -155,9 +151,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       await loadData();
     } catch (e) {
       debugPrint("UPDATE STATUS ERROR: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to update status: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to update status: $e")));
     }
   }
 
@@ -177,9 +173,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return Expanded(
       child: Card(
         elevation: 6,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -229,9 +223,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
       elevation: 5,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -248,10 +240,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     ),
                   ),
                 ),
-                Chip(
-                  label: Text(type),
-                  backgroundColor: Colors.indigo.shade50,
-                ),
+                Chip(label: Text(type), backgroundColor: Colors.indigo.shade50),
               ],
             ),
             const SizedBox(height: 8),
@@ -284,21 +273,41 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               _detailRow(Icons.phone, 'Phone', app['phone']),
               _detailRow(Icons.event, 'Event', app['event']),
               _detailRow(Icons.alt_route, 'Route', app['route']),
-              _detailRow(Icons.location_on, 'Pickup Point', app['pickup_point']),
-              _detailRow(Icons.calendar_today, 'Travel Date', app['travel_date']),
-              _detailRow(Icons.confirmation_number, 'Seat Count', app['seat_count']),
+              _detailRow(
+                Icons.location_on,
+                'Pickup Point',
+                app['pickup_point'],
+              ),
+              _detailRow(
+                Icons.calendar_today,
+                'Travel Date',
+                app['travel_date'],
+              ),
+              _detailRow(
+                Icons.confirmation_number,
+                'Seat Count',
+                app['seat_count'],
+              ),
               _detailRow(Icons.notes, 'Purpose', app['purpose']),
             ] else if (type == 'Exam') ...[
               _detailRow(Icons.class_, 'Semester', app['semester']),
               _detailRow(Icons.code, 'Course Code', app['course_code']),
               _detailRow(Icons.menu_book, 'Course Title', app['course_title']),
-              _detailRow(Icons.calendar_today, 'Missed Exam Date', app['missed_exam_date']),
+              _detailRow(
+                Icons.calendar_today,
+                'Missed Exam Date',
+                app['missed_exam_date'],
+              ),
               _detailRow(Icons.notes, 'Reason', app['reason']),
             ] else if (type == 'Payment') ...[
               _detailRow(Icons.class_, 'Semester', app['semester']),
               _detailRow(Icons.attach_money, 'Total Fee', app['total_fee']),
               _detailRow(Icons.payments, 'Paid Amount', app['paid_amount']),
-              _detailRow(Icons.request_page, 'Requested Amount', app['requested_amount']),
+              _detailRow(
+                Icons.request_page,
+                'Requested Amount',
+                app['requested_amount'],
+              ),
               _detailRow(Icons.notes, 'Reason', app['reason']),
             ],
 
@@ -371,9 +380,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             applications.isEmpty
                 ? const Padding(
                     padding: EdgeInsets.only(top: 120),
-                    child: Center(
-                      child: Text("No applications"),
-                    ),
+                    child: Center(child: Text("No applications")),
                   )
                 : ListView.builder(
                     shrinkWrap: true,
@@ -393,15 +400,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (role != 'admin') {
-      return const Scaffold(
-        body: Center(child: Text("Access Denied")),
-      );
+      return const Scaffold(body: Center(child: Text("Access Denied")));
     }
 
     return Scaffold(
@@ -410,14 +413,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         title: Text("Department Head - $name ($department)"),
         backgroundColor: const Color.fromARGB(206, 4, 106, 96),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: loadData,
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: logout,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: loadData),
+          IconButton(icon: const Icon(Icons.logout), onPressed: logout),
         ],
       ),
       drawer: Drawer(
@@ -428,20 +425,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CircleAvatar(
-                    radius: 26,
-                    child: Icon(Icons.person),
-                  ),
+                  const CircleAvatar(radius: 26, child: Icon(Icons.person)),
                   const SizedBox(height: 12),
                   Text(
                     name,
                     style: const TextStyle(color: Colors.white, fontSize: 18),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    role,
-                    style: const TextStyle(color: Colors.white70),
-                  ),
+                  Text(role, style: const TextStyle(color: Colors.white70)),
                   const SizedBox(height: 4),
                   Text(
                     department,

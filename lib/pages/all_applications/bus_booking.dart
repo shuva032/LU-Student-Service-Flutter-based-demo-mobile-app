@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 class BusBookingPage extends StatefulWidget {
   const BusBookingPage({super.key});
@@ -34,21 +34,21 @@ class _BusBookingPageState extends State<BusBookingPage> {
     "Sports Tournament",
     "Seminar / Workshop",
     "Industrial Visit",
-    "Department Tour"
+    "Department Tour",
   ];
 
   final List<String> routes = [
     "Main Campus → City Center",
     "Main Campus → Stadium",
     "Main Campus → Industrial Area",
-    "Main Campus → Conference Hall"
+    "Main Campus → Conference Hall",
   ];
 
   final List<String> pickupPoints = [
     "Main Gate",
     "Library Front",
     "Dormitory Area",
-    "Admin Building"
+    "Admin Building",
   ];
 
   Future<void> _pickTravelDate() async {
@@ -68,9 +68,9 @@ class _BusBookingPageState extends State<BusBookingPage> {
 
   Future<void> _submitApplication() async {
     if (!_formKey.currentState!.validate() || travelDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Fill all fields")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Fill all fields")));
       return;
     }
 
@@ -106,9 +106,9 @@ class _BusBookingPageState extends State<BusBookingPage> {
 
       _clearForm();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
     } finally {
       setState(() => loading = false);
     }
@@ -147,10 +147,7 @@ class _BusBookingPageState extends State<BusBookingPage> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text(
           "Bus Booking",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
 
@@ -160,7 +157,6 @@ class _BusBookingPageState extends State<BusBookingPage> {
           key: _formKey,
           child: Column(
             children: [
-
               /// CARD
               _sectionCard(
                 title: "Student Info",
@@ -175,15 +171,30 @@ class _BusBookingPageState extends State<BusBookingPage> {
               _sectionCard(
                 title: "Travel Info",
                 children: [
-                  _dropdown("Event", events, selectedEvent,
-                      (v) => setState(() => selectedEvent = v!)),
-                  _dropdown("Route", routes, selectedRoute,
-                      (v) => setState(() => selectedRoute = v!)),
-                  _dropdown("Pickup", pickupPoints, selectedPickup,
-                      (v) => setState(() => selectedPickup = v!)),
+                  _dropdown(
+                    "Event",
+                    events,
+                    selectedEvent,
+                    (v) => setState(() => selectedEvent = v!),
+                  ),
+                  _dropdown(
+                    "Route",
+                    routes,
+                    selectedRoute,
+                    (v) => setState(() => selectedRoute = v!),
+                  ),
+                  _dropdown(
+                    "Pickup",
+                    pickupPoints,
+                    selectedPickup,
+                    (v) => setState(() => selectedPickup = v!),
+                  ),
                   _dateBox(),
-                  _field("Seat Count", seatCountController,
-                      type: TextInputType.number),
+                  _field(
+                    "Seat Count",
+                    seatCountController,
+                    type: TextInputType.number,
+                  ),
                   _field("Purpose", purposeController, max: 3),
                 ],
               ),
@@ -231,9 +242,10 @@ class _BusBookingPageState extends State<BusBookingPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
             const SizedBox(height: 10),
             ...children,
           ],
@@ -296,8 +308,12 @@ class _BusBookingPageState extends State<BusBookingPage> {
     );
   }
 
-  Widget _field(String label, TextEditingController c,
-      {int max = 1, TextInputType type = TextInputType.text}) {
+  Widget _field(
+    String label,
+    TextEditingController c, {
+    int max = 1,
+    TextInputType type = TextInputType.text,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
@@ -318,8 +334,12 @@ class _BusBookingPageState extends State<BusBookingPage> {
     );
   }
 
-  Widget _dropdown(String label, List<String> items, String value,
-      ValueChanged<String?> onChanged) {
+  Widget _dropdown(
+    String label,
+    List<String> items,
+    String value,
+    ValueChanged<String?> onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: DropdownButtonFormField<String>(

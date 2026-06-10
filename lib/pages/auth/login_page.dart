@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 import 'register_page.dart';
 import '../admin/admin_dashboard.dart';
@@ -141,21 +141,21 @@ class _LoginState extends State<LoginPage> {
 
                 const SizedBox(height: 40),
 
-                /// 📧 EMAIL
+                ///  EMAIL
                 const Text("Email Address :"),
                 const SizedBox(height: 8),
                 _inputField(email),
 
                 const SizedBox(height: 20),
 
-                /// 🔒 PASSWORD
+                ///  PASSWORD
                 const Text("Password :"),
                 const SizedBox(height: 8),
                 _inputField(password, obscure: true),
 
                 const SizedBox(height: 30),
 
-                /// 🔘 LOGIN BUTTON
+                ///  LOGIN BUTTON
                 SizedBox(
                   width: double.infinity,
                   height: 55,
@@ -185,7 +185,7 @@ class _LoginState extends State<LoginPage> {
 
                 const SizedBox(height: 20),
 
-                /// 🔗 REGISTER LINK
+                ///  REGISTER LINK
                 Center(
                   child: GestureDetector(
                     onTap: () {
@@ -222,7 +222,7 @@ class _LoginState extends State<LoginPage> {
     );
   }
 
-  /// 🧩 INPUT FIELD
+  ///  INPUT FIELD
   Widget _inputField(TextEditingController controller,
       {bool obscure = false}) {
     return Container(

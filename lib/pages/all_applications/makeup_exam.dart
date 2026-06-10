@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 class MakeupExamPage extends StatefulWidget {
   const MakeupExamPage({super.key});
@@ -45,7 +45,6 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
 
       name = data['name'] ?? '';
       department = (data['department'] ?? '').toString();
-
     } catch (e) {
       _showError("Failed to load profile");
     }
@@ -101,9 +100,7 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
         'created_at': DateTime.now().toIso8601String(),
       };
 
-      await SupabaseConfig.client
-          .from('makeup_exams')
-          .insert(payload);
+      await SupabaseConfig.client.from('makeup_exams').insert(payload);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -113,7 +110,6 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
       );
 
       clearForm();
-
     } catch (e) {
       _showError(e.toString());
     }
@@ -131,9 +127,7 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
@@ -149,9 +143,7 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
   @override
   Widget build(BuildContext context) {
     if (pageLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -181,7 +173,6 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
                   Text("Name: $name"),
                   Text("Department: $department"),
 
@@ -197,10 +188,7 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
 
                   const SizedBox(height: 10),
 
-                  GestureDetector(
-                    onTap: pickDate,
-                    child: _dateBox(),
-                  ),
+                  GestureDetector(onTap: pickDate, child: _dateBox()),
 
                   const SizedBox(height: 20),
 
@@ -259,13 +247,10 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
       child: TextFormField(
         controller: c,
         maxLines: max,
-        validator: (v) =>
-            v == null || v.isEmpty ? "$label required" : null,
+        validator: (v) => v == null || v.isEmpty ? "$label required" : null,
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 class PartialPaymentPage extends StatefulWidget {
   const PartialPaymentPage({super.key});
@@ -107,7 +107,6 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
       );
 
       _clearForm();
-
     } catch (e) {
       _showError(e.toString());
     }
@@ -116,9 +115,7 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
   void _clearForm() {
@@ -179,9 +176,10 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
-                  const Text("Student Info",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text(
+                    "Student Info",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
 
                   const SizedBox(height: 15),
 
@@ -192,18 +190,26 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
 
                   const SizedBox(height: 20),
 
-                  const Text("Fee Info",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text(
+                    "Fee Info",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
 
                   const SizedBox(height: 15),
 
-                  _field("Total Fee", totalFeeController,
-                      type: TextInputType.number,
-                      onChanged: (_) => _calculateRemaining()),
+                  _field(
+                    "Total Fee",
+                    totalFeeController,
+                    type: TextInputType.number,
+                    onChanged: (_) => _calculateRemaining(),
+                  ),
 
-                  _field("Paid Amount", paidAmountController,
-                      type: TextInputType.number,
-                      onChanged: (_) => _calculateRemaining()),
+                  _field(
+                    "Paid Amount",
+                    paidAmountController,
+                    type: TextInputType.number,
+                    onChanged: (_) => _calculateRemaining(),
+                  ),
 
                   const SizedBox(height: 10),
 
@@ -221,8 +227,11 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
 
                   const SizedBox(height: 15),
 
-                  _field("Request Amount", requestAmountController,
-                      type: TextInputType.number),
+                  _field(
+                    "Request Amount",
+                    requestAmountController,
+                    type: TextInputType.number,
+                  ),
 
                   const SizedBox(height: 15),
 
@@ -236,7 +245,8 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
                     child: ElevatedButton(
                       onPressed: loading ? null : _submitApplication,
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.teal),
+                        backgroundColor: Colors.teal,
+                      ),
                       child: loading
                           ? const CircularProgressIndicator()
                           : const Text("Submit"),
@@ -284,10 +294,13 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
     );
   }
 
-  Widget _field(String label, TextEditingController c,
-      {int max = 1,
-      TextInputType type = TextInputType.text,
-      Function(String)? onChanged}) {
+  Widget _field(
+    String label,
+    TextEditingController c, {
+    int max = 1,
+    TextInputType type = TextInputType.text,
+    Function(String)? onChanged,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
@@ -295,12 +308,10 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
         maxLines: max,
         keyboardType: type,
         onChanged: onChanged,
-        validator: (v) =>
-            v == null || v.isEmpty ? "$label required" : null,
+        validator: (v) => v == null || v.isEmpty ? "$label required" : null,
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );

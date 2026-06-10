@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
-import 'package:lums/pages/auth/login_page.dart';
+import 'package:luss/services/supabase_client.dart';
+import 'package:luss/pages/auth/login_page.dart';
 
-import 'package:lums/pages/all_applications/gallery_booking.dart';
-import 'package:lums/pages/all_applications/makeup_exam.dart';
-import 'package:lums/pages/all_applications/partial_payment.dart';
-import 'package:lums/pages/all_applications/bus_booking.dart';
+import 'package:luss/pages/all_applications/gallery_booking.dart';
+import 'package:luss/pages/all_applications/makeup_exam.dart';
+import 'package:luss/pages/all_applications/partial_payment.dart';
+import 'package:luss/pages/all_applications/bus_booking.dart';
+import 'package:luss/pages/student/student_applications_page.dart';
 
 class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
@@ -37,7 +38,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
       await loadUser();
       await loadStats();
     } catch (e) {
-      print("ERROR: $e");
+      debugPrint("ERROR: $e");
     }
 
     if (mounted) {
@@ -47,7 +48,6 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
   Future<void> loadUser() async {
     final user = SupabaseConfig.client.auth.currentUser;
-
     if (user == null) return;
 
     email = user.email ?? '';
@@ -68,7 +68,6 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
   Future<void> loadStats() async {
     final user = SupabaseConfig.client.auth.currentUser;
-
     if (user == null) return;
 
     final gallery = await SupabaseConfig.client
@@ -93,27 +92,18 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
     final all = [...gallery, ...bus, ...exam, ...payment];
 
-    totalApplications = all.length;
-
-    pendingApplications = all
-        .where((e) => e['dept_status'] == 'pending')
-        .length;
-
-    approvedApplications = all
-        .where((e) => e['dept_status'] == 'approved')
-        .length;
-
-    rejectedApplications = all
-        .where((e) => e['dept_status'] == 'rejected')
-        .length;
+    setState(() {
+      totalApplications = all.length;
+      pendingApplications = all.where((e) => e['dept_status'] == 'pending').length;
+      approvedApplications = all.where((e) => e['dept_status'] == 'approved').length;
+      rejectedApplications = all.where((e) => e['dept_status'] == 'rejected').length;
+    });
   }
-
-  ////////////////////////////////////////////////////////////
-  /// 🔥 LOGOUT
-  ////////////////////////////////////////////////////////////
 
   Future<void> logout() async {
     await SupabaseConfig.client.auth.signOut();
+
+    if (!mounted) return;
 
     Navigator.pushAndRemoveUntil(
       context,
@@ -135,54 +125,39 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
 
-      ////////////////////////////////////////////////////////////
-      /// 🔥 DRAWER
-      ////////////////////////////////////////////////////////////
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
-
           children: [
             DrawerHeader(
               decoration: const BoxDecoration(color: Colors.teal),
-
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-
                 mainAxisAlignment: MainAxisAlignment.end,
-
                 children: [
                   const CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white,
-
                     child: Icon(Icons.person, size: 32, color: Colors.teal),
                   ),
-
                   const SizedBox(height: 12),
-
                   Text(
                     userName,
-
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
                   const SizedBox(height: 4),
-
                   Text(role, style: const TextStyle(color: Colors.white70)),
                 ],
               ),
             ),
-
             const ListTile(
               leading: Icon(Icons.dashboard),
               title: Text("Dashboard"),
             ),
-
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text("Logout"),
@@ -192,83 +167,56 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
         ),
       ),
 
-      ////////////////////////////////////////////////////////////
-      /// 🔥 APP BAR
-      ////////////////////////////////////////////////////////////
       appBar: AppBar(
         backgroundColor: Colors.teal,
-
         title: const Text(
           "Student Dashboard",
-
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-
-        /// 🔥 MENU ICON
         leading: Builder(
           builder: (context) => IconButton(
             icon: const Icon(Icons.menu, color: Colors.white),
-
             onPressed: () {
               Scaffold.of(context).openDrawer();
             },
           ),
         ),
-
         actions: [
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
-
             onPressed: logout,
           ),
         ],
       ),
 
-      ////////////////////////////////////////////////////////////
-      /// 🔥 BODY
-      ////////////////////////////////////////////////////////////
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
-            //////////////////////////////////////////////////////
-            /// 👤 PROFILE CARD
-            //////////////////////////////////////////////////////
             Container(
               padding: const EdgeInsets.all(16),
-
               decoration: BoxDecoration(
                 color: Colors.white,
-
                 borderRadius: BorderRadius.circular(15),
-
                 boxShadow: const [
                   BoxShadow(color: Colors.black12, blurRadius: 5),
                 ],
               ),
-
               child: Row(
                 children: [
                   const CircleAvatar(
                     radius: 30,
-
                     backgroundColor: Color(0xFFE8D9FF),
-
                     child: Icon(
                       Icons.person,
                       size: 30,
                       color: Colors.deepPurple,
                     ),
                   ),
-
                   const SizedBox(width: 16),
-
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-
                     children: [
                       Text(
                         "Name: $userName",
@@ -277,23 +225,17 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       Row(
                         children: [
                           const Icon(Icons.email, size: 16),
-
                           const SizedBox(width: 6),
-
                           Text(
                             SupabaseConfig.client.auth.currentUser?.email ?? '',
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 12 ),
-
+                      const SizedBox(height: 12),
                     ],
                   ),
                 ],
@@ -302,12 +244,8 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
             const SizedBox(height: 20),
 
-            //////////////////////////////////////////////////////
-            /// 📊 BOOKING STATUS
-            //////////////////////////////////////////////////////
             const Text(
               "Booking Status",
-
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
@@ -315,39 +253,47 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
             Row(
               children: [
-                _statusBox("Total", totalApplications, Icons.list, Colors.blue),
-
                 _statusBox(
-                  "Pending",
-                  pendingApplications,
-                  Icons.access_time,
-                  Colors.orange,
+                  title: "Total",
+                  count: totalApplications,
+                  icon: Icons.list,
+                  color: Colors.blue,
                 ),
-
                 _statusBox(
-                  "Approved",
-                  approvedApplications,
-                  Icons.check_circle,
-                  Colors.green,
+                  title: "Pending",
+                  count: pendingApplications,
+                  icon: Icons.access_time,
+                  color: Colors.orange,
                 ),
-
                 _statusBox(
-                  "Rejected",
-                  rejectedApplications,
-                  Icons.cancel,
-                  Colors.red,
+                  title: "Approved",
+                  count: approvedApplications,
+                  icon: Icons.check_circle,
+                  color: Colors.green,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const StudentApplicationsPage(
+                          filterStatus: 'approved',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _statusBox(
+                  title: "Rejected",
+                  count: rejectedApplications,
+                  icon: Icons.cancel,
+                  color: Colors.red,
                 ),
               ],
             ),
 
             const SizedBox(height: 20),
 
-            //////////////////////////////////////////////////////
-            /// 🧾 SERVICES
-            //////////////////////////////////////////////////////
             const Text(
               "Services",
-
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
 
@@ -386,83 +332,64 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
     );
   }
 
-  ////////////////////////////////////////////////////////////
-  /// 📊 STATUS BOX
-  ////////////////////////////////////////////////////////////
-
-  Widget _statusBox(String title, int count, IconData icon, Color color) {
+  Widget _statusBox({
+    required String title,
+    required int count,
+    required IconData icon,
+    required Color color,
+    VoidCallback? onTap,
+  }) {
     return Expanded(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-
-        padding: const EdgeInsets.all(10),
-
-        decoration: BoxDecoration(
-          color: Colors.white,
-
-          borderRadius: BorderRadius.circular(12),
-
-          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
-        ),
-
-        child: Column(
-          children: [
-            Text(title, style: const TextStyle(fontSize: 12)),
-
-            const SizedBox(height: 5),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-
-              children: [
-                Icon(icon, color: color, size: 18),
-
-                const SizedBox(width: 5),
-
-                Text(
-                  count.toString(),
-
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ],
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+          ),
+          child: Column(
+            children: [
+              Text(title, style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: color, size: 18),
+                  const SizedBox(width: 5),
+                  Text(
+                    count.toString(),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-
-  ////////////////////////////////////////////////////////////
-  /// 🧾 SERVICE TILE
-  ////////////////////////////////////////////////////////////
 
   Widget _serviceTile(String title, IconData icon, Color color, Widget page) {
     return InkWell(
       onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (_) => page));
       },
-
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-
         padding: const EdgeInsets.symmetric(vertical: 14),
-
         decoration: BoxDecoration(
           color: Colors.white,
-
           borderRadius: BorderRadius.circular(15),
-
           boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
         ),
-
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-
           children: [
             Icon(icon, color: color),
-
             const SizedBox(width: 10),
-
             Text(title, style: const TextStyle(fontSize: 16)),
           ],
         ),

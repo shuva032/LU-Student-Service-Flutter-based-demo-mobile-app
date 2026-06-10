@@ -1,4 +1,4 @@
-package com.example.lums
+package com.example.luss
 
 import io.flutter.embedding.android.FlutterActivity
 

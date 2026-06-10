@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 class GalleryBookingPage extends StatefulWidget {
   const GalleryBookingPage({super.key});
@@ -9,7 +9,6 @@ class GalleryBookingPage extends StatefulWidget {
 }
 
 class _GalleryBookingPageState extends State<GalleryBookingPage> {
-
   final _formKey = GlobalKey<FormState>();
 
   final nameController = TextEditingController();
@@ -44,7 +43,6 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
 
   /// 🔥 SUBMIT APPLICATION
   Future<void> _submitApplication() async {
-
     if (!_formKey.currentState!.validate() || selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please complete all fields")),
@@ -88,11 +86,10 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
       );
 
       _clearForm();
-
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
     } finally {
       setState(() => loading = false);
     }
@@ -123,7 +120,6 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
 
@@ -151,9 +147,10 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-
-                  const Text("Student Info",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text(
+                    "Student Info",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
 
                   const SizedBox(height: 15),
 
@@ -165,8 +162,10 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
 
                   const SizedBox(height: 20),
 
-                  const Text("Event Info",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text(
+                    "Event Info",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
 
                   const SizedBox(height: 15),
 
@@ -191,7 +190,7 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
                                 ? "Select Date"
                                 : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
                           ),
-                          const Icon(Icons.calendar_today)
+                          const Icon(Icons.calendar_today),
                         ],
                       ),
                     ),
@@ -217,7 +216,6 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
 
                   /// 🔥 STATUS VIEW
                   _statusBox(),
-
                 ],
               ),
             ),
@@ -265,9 +263,7 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
         validator: (v) => v == null || v.isEmpty ? "$label required" : null,
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
-import 'package:lums/pages/auth/login_page.dart';
+import 'package:luss/services/supabase_client.dart';
+import 'package:luss/pages/auth/login_page.dart';
 
 import 'user_management.dart';
 import 'application_management.dart';
@@ -10,13 +10,12 @@ class SuperAdminDashboard extends StatefulWidget {
   const SuperAdminDashboard({super.key});
 
   @override
-  State<SuperAdminDashboard> createState() =>
-      _SuperAdminDashboardState();
+  State<SuperAdminDashboard> createState() => _SuperAdminDashboardState();
 }
 
 class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
   bool loading = true;
-  String? errorMessage;
+  String? errorMessage; //nullable
 
   String name = "";
   String role = "";
@@ -68,12 +67,13 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
       role = _text(profile['role']);
 
       if (role != 'super_admin') {
+        //Role Based Access Control (RBAC) Implement
         if (mounted) {
           setState(() {
-            loading = false;
+            loading = false; //user not authorized so data will not load
           });
         }
-        return;
+        return; //stop loading data if user is not super admin
       }
 
       final users = await SupabaseConfig.client
@@ -84,53 +84,52 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
 
-      totalStudents =
-          allUsers.where((e) => _text(e['role']) == 'student').length;
+      totalStudents = allUsers
+          .where((e) => _text(e['role']) == 'student')
+          .length;
 
-      totalAdmins =
-          allUsers.where((e) => _text(e['role']) == 'admin').length;
+      totalAdmins = allUsers.where((e) => _text(e['role']) == 'admin').length;
 
-      final gallery =
-          await SupabaseConfig.client.from('gallery_bookings').select();
+      final gallery = await SupabaseConfig.client
+          .from('gallery_bookings')
+          .select();
 
-      final bus =
-          await SupabaseConfig.client.from('bus_bookings').select();
+      final bus = await SupabaseConfig.client.from('bus_bookings').select();
 
-      final exam =
-          await SupabaseConfig.client.from('makeup_exams').select();
+      final exam = await SupabaseConfig.client.from('makeup_exams').select();
 
-      final payment =
-          await SupabaseConfig.client.from('partial_payments').select();
+      final payment = await SupabaseConfig.client
+          .from('partial_payments')
+          .select();
 
       final allApps = [
-        ...(gallery as List).map((e) => {
-              ...Map<String, dynamic>.from(e),
-              'type': 'Gallery',
-            }),
-        ...(bus as List).map((e) => {
-              ...Map<String, dynamic>.from(e),
-              'type': 'Bus',
-            }),
-        ...(exam as List).map((e) => {
-              ...Map<String, dynamic>.from(e),
-              'type': 'Exam',
-            }),
-        ...(payment as List).map((e) => {
-              ...Map<String, dynamic>.from(e),
-              'type': 'Payment',
-            }),
+        ...(gallery as List).map(
+          (e) => {...Map<String, dynamic>.from(e), 'type': 'Gallery'},
+        ),
+        ...(bus as List).map(
+          (e) => {...Map<String, dynamic>.from(e), 'type': 'Bus'},
+        ),
+        ...(exam as List).map(
+          (e) => {...Map<String, dynamic>.from(e), 'type': 'Exam'},
+        ),
+        ...(payment as List).map(
+          (e) => {...Map<String, dynamic>.from(e), 'type': 'Payment'},
+        ),
       ];
 
       totalApplications = allApps.length;
 
-      approvedCount =
-          allApps.where((e) => _text(e['super_admin_status']) == 'approved').length;
+      approvedCount = allApps
+          .where((e) => _text(e['super_admin_status']) == 'approved')
+          .length;
 
-      pendingCount =
-          allApps.where((e) => _text(e['super_admin_status']) == 'pending').length;
+      pendingCount = allApps
+          .where((e) => _text(e['super_admin_status']) == 'pending')
+          .length;
 
-      rejectedCount =
-          allApps.where((e) => _text(e['super_admin_status']) == 'rejected').length;
+      rejectedCount = allApps
+          .where((e) => _text(e['super_admin_status']) == 'rejected')
+          .length;
 
       recentApplications = allApps.take(5).toList();
     } catch (e) {
@@ -157,21 +156,15 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
     );
   }
 
-  Widget _buildStatBox(
-      String title,
-      int value,
-      IconData icon,
-      Color color,
-      ) {
+  Widget _buildStatBox(String title, int value, IconData icon, Color color) {
     return Expanded(
+      //available space according to screen
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          boxShadow: const [
-            BoxShadow(color: Colors.black12, blurRadius: 4),
-          ],
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
         ),
         child: Column(
           children: [
@@ -208,17 +201,16 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
-            BoxShadow(color: Colors.black12, blurRadius: 4),
-          ],
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
         ),
         child: Column(
           children: [
             Icon(icon, color: color, size: 34),
             const SizedBox(height: 8),
-            Text(title,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w500)),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),
@@ -229,9 +221,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
     return Card(
       elevation: 3,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: Colors.teal,
@@ -241,12 +231,8 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
           ),
         ),
         title: Text(_text(app['name'])),
-        subtitle: Text(
-          "${_text(app['type'])} • ${_text(app['department'])}",
-        ),
-        trailing: Chip(
-          label: Text(_text(app['super_admin_status'])),
-        ),
+        subtitle: Text("${_text(app['type'])} • ${_text(app['department'])}"),
+        trailing: Chip(label: Text(_text(app['super_admin_status']))),
       ),
     );
   }
@@ -254,15 +240,11 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (role != 'super_admin') {
-      return const Scaffold(
-        body: Center(child: Text("Access Denied")),
-      );
+      return const Scaffold(body: Center(child: Text("Access Denied")));
     }
 
     if (errorMessage != null) {
@@ -270,10 +252,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              "Error:\n$errorMessage",
-              textAlign: TextAlign.center,
-            ),
+            child: Text("Error:\n$errorMessage", textAlign: TextAlign.center),
           ),
         ),
       );
@@ -287,18 +266,14 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
         elevation: 0,
         title: const Text(
           "Admin Dashboard",
-          style: TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: loadDashboardData,
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: logout,
-          ),
+          IconButton(icon: const Icon(Icons.logout), onPressed: logout),
         ],
       ),
 
@@ -332,13 +307,15 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name,
-                          style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold)),
+                      Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text(role,
-                          style: const TextStyle(color: Colors.grey)),
+                      Text(role, style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
                 ],
@@ -347,19 +324,28 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
 
             const SizedBox(height: 20),
 
-            const Text("Statistics",
-                style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              "Statistics",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
 
             const SizedBox(height: 12),
 
             Row(
               children: [
-                _buildStatBox("Students", totalStudents,
-                    Icons.school, Colors.blue),
+                _buildStatBox(
+                  "Students",
+                  totalStudents,
+                  Icons.school,
+                  Colors.blue,
+                ),
                 const SizedBox(width: 12),
-                _buildStatBox("Admins", totalAdmins,
-                    Icons.admin_panel_settings, Colors.deepPurple),
+                _buildStatBox(
+                  "Admins",
+                  totalAdmins,
+                  Icons.admin_panel_settings,
+                  Colors.deepPurple,
+                ),
               ],
             ),
 
@@ -367,11 +353,19 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
 
             Row(
               children: [
-                _buildStatBox("Applications", totalApplications,
-                    Icons.description, Colors.orange),
+                _buildStatBox(
+                  "Applications",
+                  totalApplications,
+                  Icons.description,
+                  Colors.orange,
+                ),
                 const SizedBox(width: 12),
-                _buildStatBox("Approved", approvedCount,
-                    Icons.check_circle, Colors.green),
+                _buildStatBox(
+                  "Approved",
+                  approvedCount,
+                  Icons.check_circle,
+                  Colors.green,
+                ),
               ],
             ),
 
@@ -379,19 +373,28 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
 
             Row(
               children: [
-                _buildStatBox("Pending", pendingCount,
-                    Icons.pending, Colors.amber),
+                _buildStatBox(
+                  "Pending",
+                  pendingCount,
+                  Icons.pending,
+                  Colors.amber,
+                ),
                 const SizedBox(width: 12),
-                _buildStatBox("Rejected", rejectedCount,
-                    Icons.cancel, Colors.red),
+                _buildStatBox(
+                  "Rejected",
+                  rejectedCount,
+                  Icons.cancel,
+                  Colors.red,
+                ),
               ],
             ),
 
             const SizedBox(height: 20),
 
-            const Text("Services",
-                style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              "Services",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
 
             const SizedBox(height: 18),
 
@@ -402,8 +405,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                      builder: (_) => const UserManagementPage()),
+                  MaterialPageRoute(builder: (_) => const UserManagementPage()),
                 );
               },
             ),
@@ -418,8 +420,8 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (_) =>
-                          const ApplicationManagementPage()),
+                    builder: (_) => const ApplicationManagementPage(),
+                  ),
                 );
               },
             ),
@@ -433,17 +435,17 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                      builder: (_) => const ReportsPage()),
+                  MaterialPageRoute(builder: (_) => const ReportsPage()),
                 );
               },
             ),
 
             const SizedBox(height: 20),
 
-            const Text("Recent Applications",
-                style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              "Recent Applications",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
 
             const SizedBox(height: 14),
 

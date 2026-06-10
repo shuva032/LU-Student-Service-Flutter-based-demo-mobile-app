@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -9,7 +9,6 @@ class ReportsPage extends StatefulWidget {
 }
 
 class _ReportsPageState extends State<ReportsPage> {
-
   bool loading = true;
   String? errorMessage;
 
@@ -45,7 +44,6 @@ class _ReportsPageState extends State<ReportsPage> {
   ////////////////////////////////////////////////////////////
 
   String safeText(dynamic value) {
-
     if (value == null) {
       return '-';
     }
@@ -58,7 +56,6 @@ class _ReportsPageState extends State<ReportsPage> {
   ////////////////////////////////////////////////////////////
 
   double get approvalRate {
-
     if (totalApplications == 0) {
       return 0;
     }
@@ -71,24 +68,19 @@ class _ReportsPageState extends State<ReportsPage> {
   ////////////////////////////////////////////////////////////
 
   Future<void> loadReports() async {
-
     setState(() {
       loading = true;
       errorMessage = null;
     });
 
     try {
-
       ////////////////////////////////////////////////////////////
       /// USERS
       ////////////////////////////////////////////////////////////
 
-      final users = await SupabaseConfig.client
-          .from('profiles')
-          .select();
+      final users = await SupabaseConfig.client.from('profiles').select();
 
-      final userList =
-      List<Map<String, dynamic>>.from(users);
+      final userList = List<Map<String, dynamic>>.from(users);
 
       totalUsers = userList.length;
 
@@ -108,13 +100,9 @@ class _ReportsPageState extends State<ReportsPage> {
           .from('gallery_bookings')
           .select();
 
-      final bus = await SupabaseConfig.client
-          .from('bus_bookings')
-          .select();
+      final bus = await SupabaseConfig.client.from('bus_bookings').select();
 
-      final exam = await SupabaseConfig.client
-          .from('makeup_exams')
-          .select();
+      final exam = await SupabaseConfig.client.from('makeup_exams').select();
 
       final payment = await SupabaseConfig.client
           .from('partial_payments')
@@ -125,78 +113,55 @@ class _ReportsPageState extends State<ReportsPage> {
       ////////////////////////////////////////////////////////////
 
       allApplications = [
+        ...List<Map<String, dynamic>>.from(
+          gallery,
+        ).map((e) => {...e, 'type': 'Gallery Booking'}),
 
-        ...List<Map<String, dynamic>>.from(gallery)
-            .map((e) => {
-          ...e,
-          'type': 'Gallery Booking',
-        }),
+        ...List<Map<String, dynamic>>.from(
+          bus,
+        ).map((e) => {...e, 'type': 'Bus Booking'}),
 
-        ...List<Map<String, dynamic>>.from(bus)
-            .map((e) => {
-          ...e,
-          'type': 'Bus Booking',
-        }),
+        ...List<Map<String, dynamic>>.from(
+          exam,
+        ).map((e) => {...e, 'type': 'Makeup Exam'}),
 
-        ...List<Map<String, dynamic>>.from(exam)
-            .map((e) => {
-          ...e,
-          'type': 'Makeup Exam',
-        }),
-
-        ...List<Map<String, dynamic>>.from(payment)
-            .map((e) => {
-          ...e,
-          'type': 'Partial Payment',
-        }),
+        ...List<Map<String, dynamic>>.from(
+          payment,
+        ).map((e) => {...e, 'type': 'Partial Payment'}),
       ];
 
       ////////////////////////////////////////////////////////////
       /// FILTER
       ////////////////////////////////////////////////////////////
 
-      List<Map<String, dynamic>> filtered =
-      allApplications;
+      List<Map<String, dynamic>> filtered = allApplications;
 
       if (selectedFilter != "All Applications") {
-
         filtered = allApplications.where((e) {
-
-          return safeText(e['type']) ==
-              selectedFilter;
-
+          return safeText(e['type']) == selectedFilter;
         }).toList();
       }
 
       totalApplications = filtered.length;
 
       approved = filtered
-          .where((e) =>
-      safeText(e['super_admin_status']) ==
-          'approved')
+          .where((e) => safeText(e['super_admin_status']) == 'approved')
           .length;
 
       pending = filtered
-          .where((e) =>
-      safeText(e['super_admin_status']) ==
-          'pending')
+          .where((e) => safeText(e['super_admin_status']) == 'pending')
           .length;
 
       rejected = filtered
-          .where((e) =>
-      safeText(e['super_admin_status']) ==
-          'rejected')
+          .where((e) => safeText(e['super_admin_status']) == 'rejected')
           .length;
-
     } catch (e) {
-
       debugPrint("REPORT ERROR: $e");
 
       errorMessage = e.toString();
     }
 
     if (mounted) {
-
       setState(() {
         loading = false;
       });
@@ -207,47 +172,26 @@ class _ReportsPageState extends State<ReportsPage> {
   /// STAT CARD
   ////////////////////////////////////////////////////////////
 
-  Widget _statCard(
-      String title,
-      int value,
-      Color color,
-      IconData icon,
-      ) {
-
+  Widget _statCard(String title, int value, Color color, IconData icon) {
     return Expanded(
-
       child: Container(
-
         padding: const EdgeInsets.all(16),
 
         decoration: BoxDecoration(
-
           color: Colors.white,
 
           borderRadius: BorderRadius.circular(18),
 
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 5,
-            ),
-          ],
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5)],
         ),
 
         child: Column(
-
           children: [
-
-            Icon(
-              icon,
-              color: color,
-              size: 30,
-            ),
+            Icon(icon, color: color, size: 30),
 
             const SizedBox(height: 10),
 
             Text(
-
               value.toString(),
 
               style: TextStyle(
@@ -259,10 +203,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
             const SizedBox(height: 6),
 
-            Text(
-              title,
-              textAlign: TextAlign.center,
-            ),
+            Text(title, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -274,49 +215,31 @@ class _ReportsPageState extends State<ReportsPage> {
   ////////////////////////////////////////////////////////////
 
   Widget _buildReportRowCard(
-      String title,
-      int value,
-      IconData icon,
-      Color color,
-      ) {
-
+    String title,
+    int value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
-
       width: double.infinity,
 
-      padding: const EdgeInsets.symmetric(
-        vertical: 22,
-        horizontal: 20,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 20),
 
       decoration: BoxDecoration(
-
         color: Colors.white,
 
         borderRadius: BorderRadius.circular(20),
 
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-          ),
-        ],
+        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6)],
       ),
 
       child: Column(
-
         children: [
-
-          Icon(
-            icon,
-            size: 38,
-            color: color,
-          ),
+          Icon(icon, size: 38, color: color),
 
           const SizedBox(height: 14),
 
           Text(
-
             value.toString(),
 
             style: TextStyle(
@@ -329,13 +252,9 @@ class _ReportsPageState extends State<ReportsPage> {
           const SizedBox(height: 6),
 
           Text(
-
             title,
 
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -344,19 +263,12 @@ class _ReportsPageState extends State<ReportsPage> {
 
   @override
   Widget build(BuildContext context) {
-
     ////////////////////////////////////////////////////////////
     /// LOADING
     ////////////////////////////////////////////////////////////
 
     if (loading) {
-
-      return const Scaffold(
-
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     ////////////////////////////////////////////////////////////
@@ -364,430 +276,350 @@ class _ReportsPageState extends State<ReportsPage> {
     ////////////////////////////////////////////////////////////
 
     return Scaffold(
-
       backgroundColor: const Color(0xFFF4F6FA),
 
       ////////////////////////////////////////////////////////////
       /// APP BAR
       ////////////////////////////////////////////////////////////
-
       appBar: AppBar(
-
         backgroundColor: Colors.teal,
 
         elevation: 0,
 
         title: const Text(
-
           "Reports Page",
 
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
 
         actions: [
-
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: loadReports,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: loadReports),
         ],
       ),
 
       ////////////////////////////////////////////////////////////
       /// BODY
       ////////////////////////////////////////////////////////////
-
       body: errorMessage != null
-
           ? Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            "Error:\n$errorMessage",
-            textAlign: TextAlign.center,
-          ),
-        ),
-      )
-
-          : RefreshIndicator(
-
-        onRefresh: loadReports,
-
-        child: SingleChildScrollView(
-
-          physics:
-          const AlwaysScrollableScrollPhysics(),
-
-          padding: const EdgeInsets.all(20),
-
-          child: Column(
-
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
-
-            children: [
-
-              ////////////////////////////////////////////////////////////
-              /// FILTER
-              ////////////////////////////////////////////////////////////
-
-              DropdownButtonFormField<String>(
-
-                value: selectedFilter,
-
-                items: filters
-                    .map(
-                      (e) => DropdownMenuItem(
-                    value: e,
-                    child: Text(e),
-                  ),
-                )
-                    .toList(),
-
-                onChanged: (value) {
-
-                  if (value == null) return;
-
-                  setState(() {
-                    selectedFilter = value;
-                  });
-
-                  loadReports();
-                },
-
-                decoration: InputDecoration(
-
-                  labelText:
-                  "Filter by Application Type",
-
-                  filled: true,
-
-                  fillColor: Colors.white,
-
-                  border: OutlineInputBorder(
-                    borderRadius:
-                    BorderRadius.circular(14),
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  "Error:\n$errorMessage",
+                  textAlign: TextAlign.center,
                 ),
               ),
+            )
+          : RefreshIndicator(
+              onRefresh: loadReports,
 
-              const SizedBox(height: 28),
-
-              ////////////////////////////////////////////////////////////
-              /// APPLICATION STATS
-              ////////////////////////////////////////////////////////////
-
-              Row(
-                children: [
-
-                  _statCard(
-                    "Applications",
-                    totalApplications,
-                    Colors.indigo,
-                    Icons.description,
-                  ),
-
-                  const SizedBox(width: 14),
-
-                  _statCard(
-                    "Approved",
-                    approved,
-                    Colors.green,
-                    Icons.check_circle,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 14),
-
-              Row(
-                children: [
-
-                  _statCard(
-                    "Pending",
-                    pending,
-                    Colors.orange,
-                    Icons.pending,
-                  ),
-
-                  const SizedBox(width: 14),
-
-                  _statCard(
-                    "Rejected",
-                    rejected,
-                    Colors.red,
-                    Icons.cancel,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 30),
-
-              ////////////////////////////////////////////////////////////
-              /// APPROVAL RATE
-              ////////////////////////////////////////////////////////////
-
-              Container(
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
 
                 padding: const EdgeInsets.all(20),
 
-                decoration: BoxDecoration(
-
-                  color: Colors.white,
-
-                  borderRadius: BorderRadius.circular(20),
-
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
+                    ////////////////////////////////////////////////////////////
+                    /// FILTER
+                    ////////////////////////////////////////////////////////////
+                    DropdownButtonFormField<String>(
+                      value: selectedFilter,
 
+                      items: filters
+                          .map(
+                            (e) => DropdownMenuItem(value: e, child: Text(e)),
+                          )
+                          .toList(),
+
+                      onChanged: (value) {
+                        if (value == null) return;
+
+                        setState(() {
+                          selectedFilter = value;
+                        });
+
+                        loadReports();
+                      },
+
+                      decoration: InputDecoration(
+                        labelText: "Filter by Application Type",
+
+                        filled: true,
+
+                        fillColor: Colors.white,
+
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    ////////////////////////////////////////////////////////////
+                    /// APPLICATION STATS
+                    ////////////////////////////////////////////////////////////
+                    Row(
+                      children: [
+                        _statCard(
+                          "Applications",
+                          totalApplications,
+                          Colors.indigo,
+                          Icons.description,
+                        ),
+
+                        const SizedBox(width: 14),
+
+                        _statCard(
+                          "Approved",
+                          approved,
+                          Colors.green,
+                          Icons.check_circle,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    Row(
+                      children: [
+                        _statCard(
+                          "Pending",
+                          pending,
+                          Colors.orange,
+                          Icons.pending,
+                        ),
+
+                        const SizedBox(width: 14),
+
+                        _statCard(
+                          "Rejected",
+                          rejected,
+                          Colors.red,
+                          Icons.cancel,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    ////////////////////////////////////////////////////////////
+                    /// APPROVAL RATE
+                    ////////////////////////////////////////////////////////////
+                    Container(
+                      padding: const EdgeInsets.all(20),
+
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+
+                        borderRadius: BorderRadius.circular(20),
+
+                        boxShadow: const [
+                          BoxShadow(color: Colors.black12, blurRadius: 5),
+                        ],
+                      ),
+
+                      child: Column(
+                        children: [
+                          const Text(
+                            "Approval Rate",
+
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          LinearProgressIndicator(
+                            value: approvalRate / 100,
+
+                            minHeight: 12,
+
+                            borderRadius: BorderRadius.circular(10),
+
+                            backgroundColor: Colors.grey.shade300,
+
+                            color: Colors.green,
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          Text(
+                            "${approvalRate.toStringAsFixed(2)} %",
+
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    ////////////////////////////////////////////////////////////
+                    /// USER REPORTS
+                    ////////////////////////////////////////////////////////////
                     const Text(
-
-                      "Approval Rate",
+                      "User Reports",
 
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    _buildReportRowCard(
+                      "Total Users",
+                      totalUsers,
+                      Icons.people,
+                      Colors.blue,
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    _buildReportRowCard(
+                      "Students",
+                      totalStudents,
+                      Icons.school,
+                      Colors.deepPurple,
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    _buildReportRowCard(
+                      "Admins",
+                      totalAdmins,
+                      Icons.admin_panel_settings,
+                      Colors.teal,
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    ////////////////////////////////////////////////////////////
+                    /// RECENT APPLICATIONS
+                    ////////////////////////////////////////////////////////////
+                    const Text(
+                      "Recent Applications",
+
+                      style: TextStyle(
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
 
                     const SizedBox(height: 16),
 
-                    LinearProgressIndicator(
+                    if (allApplications.isEmpty)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Text("No applications found"),
+                        ),
+                      )
+                    else
+                      Column(
+                        children: allApplications
+                            .take(5)
+                            .map(
+                              (app) => Container(
+                                margin: const EdgeInsets.only(bottom: 12),
 
-                      value: approvalRate / 100,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
 
-                      minHeight: 12,
+                                  borderRadius: BorderRadius.circular(18),
 
-                      borderRadius:
-                      BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: 4,
+                                    ),
+                                  ],
+                                ),
 
-                      backgroundColor:
-                      Colors.grey.shade300,
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: Colors.teal,
 
-                      color: Colors.green,
-                    ),
+                                    child: Text(
+                                      safeText(app['type']).substring(0, 1),
 
-                    const SizedBox(height: 14),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
 
-                    Text(
+                                  title: Text(safeText(app['name'])),
 
-                      "${approvalRate.toStringAsFixed(2)} %",
+                                  subtitle: Text(
+                                    "${safeText(app['type'])} • ${safeText(app['department'])}",
+                                  ),
 
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                                  trailing: Chip(
+                                    label: Text(
+                                      safeText(app['super_admin_status']),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+
+                    const SizedBox(height: 30),
+
+                    ////////////////////////////////////////////////////////////
+                    /// DOWNLOAD BUTTON
+                    ////////////////////////////////////////////////////////////
+                    SizedBox(
+                      width: double.infinity,
+                      height: 55,
+
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                "Report download feature coming soon",
+                              ),
+                            ),
+                          );
+                        },
+
+                        icon: const Icon(Icons.download),
+
+                        label: const Text("Download Report"),
+
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.teal,
+
+                          foregroundColor: Colors.white,
+
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-
-              const SizedBox(height: 30),
-
-              ////////////////////////////////////////////////////////////
-              /// USER REPORTS
-              ////////////////////////////////////////////////////////////
-
-              const Text(
-
-                "User Reports",
-
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 18),
-
-              _buildReportRowCard(
-                "Total Users",
-                totalUsers,
-                Icons.people,
-                Colors.blue,
-              ),
-
-              const SizedBox(height: 18),
-
-              _buildReportRowCard(
-                "Students",
-                totalStudents,
-                Icons.school,
-                Colors.deepPurple,
-              ),
-
-              const SizedBox(height: 18),
-
-              _buildReportRowCard(
-                "Admins",
-                totalAdmins,
-                Icons.admin_panel_settings,
-                Colors.teal,
-              ),
-
-              const SizedBox(height: 30),
-
-              ////////////////////////////////////////////////////////////
-              /// RECENT APPLICATIONS
-              ////////////////////////////////////////////////////////////
-
-              const Text(
-
-                "Recent Applications",
-
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              if (allApplications.isEmpty)
-
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Text(
-                      "No applications found",
-                    ),
-                  ),
-                )
-
-              else
-
-                Column(
-
-                  children: allApplications
-                      .take(5)
-                      .map(
-                        (app) => Container(
-
-                      margin:
-                      const EdgeInsets.only(
-                        bottom: 12,
-                      ),
-
-                      decoration: BoxDecoration(
-
-                        color: Colors.white,
-
-                        borderRadius:
-                        BorderRadius.circular(18),
-
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-
-                      child: ListTile(
-
-                        leading: CircleAvatar(
-
-                          backgroundColor:
-                          Colors.teal,
-
-                          child: Text(
-
-                            safeText(app['type'])
-                                .substring(0, 1),
-
-                            style: const TextStyle(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-
-                        title: Text(
-                          safeText(app['name']),
-                        ),
-
-                        subtitle: Text(
-                          "${safeText(app['type'])} • ${safeText(app['department'])}",
-                        ),
-
-                        trailing: Chip(
-                          label: Text(
-                            safeText(
-                              app['super_admin_status'],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                      .toList(),
-                ),
-
-              const SizedBox(height: 30),
-
-              ////////////////////////////////////////////////////////////
-              /// DOWNLOAD BUTTON
-              ////////////////////////////////////////////////////////////
-
-              SizedBox(
-
-                width: double.infinity,
-                height: 55,
-
-                child: ElevatedButton.icon(
-
-                  onPressed: () {
-
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(
-
-                      const SnackBar(
-                        content: Text(
-                          "Report download feature coming soon",
-                        ),
-                      ),
-                    );
-                  },
-
-                  icon: const Icon(Icons.download),
-
-                  label: const Text(
-                    "Download Report",
-                  ),
-
-                  style: ElevatedButton.styleFrom(
-
-                    backgroundColor: Colors.teal,
-
-                    foregroundColor: Colors.white,
-
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                      BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }

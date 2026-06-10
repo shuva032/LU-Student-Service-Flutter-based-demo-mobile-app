@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:lums/services/supabase_client.dart';
+import 'package:luss/services/supabase_client.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
+import 'package:luss/services/pdf_service.dart';
 
 class StudentApplicationsPage extends StatefulWidget {
-  const StudentApplicationsPage({super.key});
+  final String? filterStatus;
+
+  const StudentApplicationsPage({
+    super.key,
+    this.filterStatus,
+  });
 
   @override
   State<StudentApplicationsPage> createState() =>
       _StudentApplicationsPageState();
 }
 
-class _StudentApplicationsPageState
-    extends State<StudentApplicationsPage> {
-
+class _StudentApplicationsPageState extends State<StudentApplicationsPage> {
   bool loading = true;
   List<Map<String, dynamic>> applications = [];
 
@@ -23,7 +27,6 @@ class _StudentApplicationsPageState
     loadApplications();
   }
 
-  /// 🔥 FETCH ALL APPLICATIONS
   Future<void> loadApplications() async {
     try {
       final user = SupabaseConfig.client.auth.currentUser;
@@ -56,14 +59,20 @@ class _StudentApplicationsPageState
         ...payment.map((e) => {...e, 'type': 'Payment'}),
       ];
 
+      if (widget.filterStatus == 'approved') {
+        applications = applications
+            .where((app) => app['super_admin_status'] == 'approved')
+            .toList();
+      }
     } catch (e) {
-      print("LOAD ERROR: $e");
+      debugPrint("LOAD ERROR: $e");
     }
 
-    setState(() => loading = false);
+    if (mounted) {
+      setState(() => loading = false);
+    }
   }
 
-  /// 📥 DOWNLOAD (simple text file)
   Future<void> downloadApp(Map app) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -78,16 +87,16 @@ Department Status: ${app['dept_status']}
 Final Status: ${app['super_admin_status']}
 """);
 
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Downloaded: ${file.path}")),
       );
-
     } catch (e) {
-      print("DOWNLOAD ERROR: $e");
+      debugPrint("DOWNLOAD ERROR: $e");
     }
   }
 
-  /// 🎯 STATUS COLOR
   Color getStatusColor(Map app) {
     if (app['super_admin_status'] == 'approved') return Colors.green;
     if (app['super_admin_status'] == 'rejected') return Colors.red;
@@ -95,7 +104,6 @@ Final Status: ${app['super_admin_status']}
     return Colors.grey;
   }
 
-  /// 🎯 STATUS TEXT
   String getStatusText(Map app) {
     if (app['super_admin_status'] == 'approved') {
       return "Approved (Final)";
@@ -111,7 +119,6 @@ Final Status: ${app['super_admin_status']}
 
   @override
   Widget build(BuildContext context) {
-
     if (loading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
@@ -119,41 +126,38 @@ Final Status: ${app['super_admin_status']}
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text("My Applications")),
-
+      appBar: AppBar(
+        title: Text(
+          widget.filterStatus == 'approved'
+              ? "Approved Applications"
+              : "My Applications",
+        ),
+      ),
       body: applications.isEmpty
           ? const Center(child: Text("No applications found"))
           : ListView.builder(
               itemCount: applications.length,
               itemBuilder: (context, index) {
-
                 final app = applications[index];
 
                 return Card(
                   margin: const EdgeInsets.all(10),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
-
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
-                        /// 📌 TITLE
                         Text(
                           "${app['type']} Application",
                           style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
-
                         const SizedBox(height: 5),
-
-                        Text("Name: ${app['name']}"),
-                        Text("Department: ${app['department']}"),
-
+                        Text("Name: ${app['name'] ?? '-'}"),
+                        Text("Department: ${app['department'] ?? '-'}"),
                         const SizedBox(height: 5),
-
-                        /// 🎯 STATUS
                         Text(
                           getStatusText(app),
                           style: TextStyle(
@@ -161,15 +165,12 @@ Final Status: ${app['super_admin_status']}
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         const SizedBox(height: 10),
-
-                        /// 📥 DOWNLOAD BUTTON
                         if (app['super_admin_status'] == 'approved')
                           ElevatedButton.icon(
-                            onPressed: () => downloadApp(app),
+                            onPressed: () => PdfService.generateOfficialPdf(app),
                             icon: const Icon(Icons.download),
-                            label: const Text("Download"),
+                            label: const Text("Download PDF"),
                           ),
                       ],
                     ),
