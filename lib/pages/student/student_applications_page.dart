@@ -7,10 +7,7 @@ import 'package:luss/services/pdf_service.dart';
 class StudentApplicationsPage extends StatefulWidget {
   final String? filterStatus;
 
-  const StudentApplicationsPage({
-    super.key,
-    this.filterStatus,
-  });
+  const StudentApplicationsPage({super.key, this.filterStatus});
 
   @override
   State<StudentApplicationsPage> createState() =>
@@ -69,6 +66,7 @@ class _StudentApplicationsPageState extends State<StudentApplicationsPage> {
     }
 
     if (mounted) {
+      //build-in property
       setState(() => loading = false);
     }
   }
@@ -89,9 +87,9 @@ Final Status: ${app['super_admin_status']}
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Downloaded: ${file.path}")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Downloaded: ${file.path}")));
     } catch (e) {
       debugPrint("DOWNLOAD ERROR: $e");
     }
@@ -120,9 +118,7 @@ Final Status: ${app['super_admin_status']}
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -168,7 +164,8 @@ Final Status: ${app['super_admin_status']}
                         const SizedBox(height: 10),
                         if (app['super_admin_status'] == 'approved')
                           ElevatedButton.icon(
-                            onPressed: () => PdfService.generateOfficialPdf(app),
+                            onPressed: () =>
+                                PdfService.generateOfficialPdf(app),
                             icon: const Icon(Icons.download),
                             label: const Text("Download PDF"),
                           ),

@@ -94,9 +94,15 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
 
     setState(() {
       totalApplications = all.length;
-      pendingApplications = all.where((e) => e['dept_status'] == 'pending').length;
-      approvedApplications = all.where((e) => e['dept_status'] == 'approved').length;
-      rejectedApplications = all.where((e) => e['dept_status'] == 'rejected').length;
+      pendingApplications = all
+          .where((e) => e['dept_status'] == 'pending')
+          .length;
+      approvedApplications = all
+          .where((e) => e['dept_status'] == 'approved')
+          .length;
+      rejectedApplications = all
+          .where((e) => e['dept_status'] == 'rejected')
+          .length;
     });
   }
 
@@ -243,7 +249,12 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
             ),
 
             const SizedBox(height: 20),
-
+            //           Center(
+            //             child: const Text(
+            //              "Booking Status",
+            //             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            //           ),
+            //         ),
             const Text(
               "Booking Status",
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
@@ -373,6 +384,7 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
   }
 
   Widget _serviceTile(String title, IconData icon, Color color, Widget page) {
+    //reuseable custom widget method
     return InkWell(
       onTap: () {
         Navigator.push(context, MaterialPageRoute(builder: (_) => page));

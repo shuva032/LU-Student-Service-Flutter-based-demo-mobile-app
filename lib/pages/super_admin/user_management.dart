@@ -15,11 +15,12 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
   @override
   void initState() {
-    super.initState();
+    //widget crete howar sathe call hoy
+    super.initState(); //parent class initialization complete korrayday
     loadUsers();
   }
 
-  /// 🔥 FETCH USERS
+  ///  FETCH USERS
   Future<void> loadUsers() async {
     setState(() {
       loading = true;
@@ -48,12 +49,12 @@ class _UserManagementPageState extends State<UserManagementPage> {
     }
   }
 
-  /// 🔥 UPDATE ROLE
+  ///  UPDATE ROLE
   Future<void> updateRole(String userId, String newRole) async {
     try {
       await SupabaseConfig.client
           .from('profiles')
-          .update({'role': newRole})
+          .update({'role': newRole}) //database record modify
           .eq('id', userId);
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -70,7 +71,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
     }
   }
 
-  /// 🔥 DELETE USER
+  ///  DELETE USER
   Future<void> deleteUser(String userId) async {
     try {
       await SupabaseConfig.client.from('profiles').delete().eq('id', userId);
@@ -89,7 +90,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
     }
   }
 
-  /// 🔥 DELETE CONFIRM
+  ///  DELETE CONFIRM
   void showDeleteDialog(String userId, String name) {
     showDialog(
       context: context,
@@ -137,8 +138,13 @@ class _UserManagementPageState extends State<UserManagementPage> {
       backgroundColor: const Color(0xFFF4F6FA),
 
       appBar: AppBar(
-        title: const Text("User Management"),
+        //         title: const Align(
+        //   alignment: Alignment.centerRight,
+        //   child: Text("User Management"),
+        // ),
+        title: Text("User Management"),
 
+        //centerTitle: false,
         backgroundColor: const Color.fromARGB(229, 15, 117, 107),
 
         actions: [
@@ -181,6 +187,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                         /// 👤 NAME
                         Row(
                           children: [
+                            //const Spacer(),
                             CircleAvatar(
                               radius: 24,
                               backgroundColor: Colors.black87,
@@ -224,9 +231,10 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
                         const SizedBox(height: 16),
 
-                        /// 🏢 DEPARTMENT
+                        ///  DEPARTMENT
                         Row(
                           children: [
+                            // Spacer(),
                             const Icon(
                               Icons.school,
                               size: 18,
@@ -238,6 +246,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                             Expanded(
                               child: Text(
                                 "Department: ${safeText(user['department'])}",
+                                textAlign: TextAlign.left,
                               ),
                             ),
                           ],
@@ -245,7 +254,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
                         const SizedBox(height: 8),
 
-                        /// 🕒 CREATED
+                        /// CREATED
                         Row(
                           children: [
                             const Icon(
@@ -266,7 +275,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
                         const SizedBox(height: 16),
 
-                        /// 🔐 ROLE
+                        ///  ROLE
                         Row(
                           children: [
                             const Icon(
@@ -323,7 +332,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
 
                         const Divider(height: 30),
 
-                        /// 🗑 DELETE
+                        /// DELETE
                         Align(
                           alignment: Alignment.centerRight,
 

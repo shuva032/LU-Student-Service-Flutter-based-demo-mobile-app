@@ -1,8 +1,11 @@
-
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:universal_html/html.dart' as html;
@@ -27,12 +30,21 @@ class PdfService {
       throw Exception('Unable to load image: $url');
     }
 
-    return response.bodyBytes;
+    return response
+        .bodyBytes; //downloaded image as binary bytes so it can be inserted into the PDF document.
   }
 
-  static Future<void> generateOfficialPdf(
-    Map<String, dynamic> app,
-  ) async {
+  static Future<void> _saveAndOpenPdf(Uint8List bytes, String fileName) async {
+    final dir = await getApplicationDocumentsDirectory();
+
+    final file = File('${dir.path}/$fileName');
+
+    await file.writeAsBytes(bytes);
+
+    await OpenFilex.open(file.path);
+  }
+
+  static Future<void> generateOfficialPdf(Map<String, dynamic> app) async {
     try {
       final pdf = pw.Document();
 
@@ -46,22 +58,18 @@ class PdfService {
       final head = pw.MemoryImage(headBytes);
       final seal = pw.MemoryImage(sealBytes);
 
-      final String type = app['type'] ?? 'Application';
+      final String type =
+          app['type'] ?? 'Application'; //Null Coalescing Operator
 
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
           build: (context) => [
-
             /// HEADER
             pw.Center(
               child: pw.Column(
                 children: [
-                  pw.Image(
-                    logo,
-                    width: 80,
-                    height: 80,
-                  ),
+                  pw.Image(logo, width: 80, height: 80),
 
                   pw.SizedBox(height: 10),
 
@@ -75,9 +83,7 @@ class PdfService {
 
                   pw.Text(
                     'Ragib Nagar, South Surma, Sylhet',
-                    style: const pw.TextStyle(
-                      fontSize: 12,
-                    ),
+                    style: const pw.TextStyle(fontSize: 12),
                   ),
                 ],
               ),
@@ -103,53 +109,31 @@ class PdfService {
             /// STUDENT INFO
             pw.Container(
               padding: const pw.EdgeInsets.all(10),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(),
-              ),
+              decoration: pw.BoxDecoration(border: pw.Border.all()),
               child: pw.Column(
-                crossAxisAlignment:
-                    pw.CrossAxisAlignment.start,
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
                     'Student Information',
-                    style: pw.TextStyle(
-                      fontWeight:
-                          pw.FontWeight.bold,
-                    ),
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                   ),
 
                   pw.SizedBox(height: 10),
 
-                  pw.Text(
-                    'Name : ${app['name'] ?? '-'}',
-                  ),
+                  pw.Text('Name : ${app['name'] ?? '-'}'),
 
-                  pw.Text(
-                    'Student ID : ${app['student_id'] ?? '-'}',
-                  ),
+                  pw.Text('Student ID : ${app['student_id'] ?? '-'}'),
 
-                  pw.Text(
-                    'Department : ${app['department'] ?? '-'}',
-                  ),
+                  pw.Text('Department : ${app['department'] ?? '-'}'),
 
                   if (app['semester'] != null)
-                    pw.Text(
-                      'Semester : ${app['semester']}',
-                    ),
+                    pw.Text('Semester : ${app['semester']}'),
 
-                  if (app['email'] != null)
-                    pw.Text(
-                      'Email : ${app['email']}',
-                    ),
+                  if (app['email'] != null) pw.Text('Email : ${app['email']}'),
 
-                  if (app['phone'] != null)
-                    pw.Text(
-                      'Phone : ${app['phone']}',
-                    ),
+                  if (app['phone'] != null) pw.Text('Phone : ${app['phone']}'),
 
-                  pw.Text(
-                    'Application ID : ${app['id']}',
-                  ),
+                  pw.Text('Application ID : ${app['id']}'),
                 ],
               ),
             ),
@@ -159,19 +143,13 @@ class PdfService {
             /// APPLICATION DETAILS
             pw.Container(
               padding: const pw.EdgeInsets.all(10),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(),
-              ),
+              decoration: pw.BoxDecoration(border: pw.Border.all()),
               child: pw.Column(
-                crossAxisAlignment:
-                    pw.CrossAxisAlignment.start,
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
                     'Application Details',
-                    style: pw.TextStyle(
-                      fontWeight:
-                          pw.FontWeight.bold,
-                    ),
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
                   ),
 
                   pw.SizedBox(height: 10),
@@ -186,8 +164,7 @@ class PdfService {
             /// STATUS
             pw.Center(
               child: pw.Container(
-                padding:
-                    const pw.EdgeInsets.symmetric(
+                padding: const pw.EdgeInsets.symmetric(
                   horizontal: 30,
                   vertical: 12,
                 ),
@@ -196,8 +173,7 @@ class PdfService {
                   'APPROVED',
                   style: pw.TextStyle(
                     color: PdfColors.white,
-                    fontWeight:
-                        pw.FontWeight.bold,
+                    fontWeight: pw.FontWeight.bold,
                     fontSize: 16,
                   ),
                 ),
@@ -208,42 +184,26 @@ class PdfService {
 
             /// SIGNATURES
             pw.Row(
-              mainAxisAlignment:
-                  pw.MainAxisAlignment.spaceAround,
+              mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
               children: [
                 pw.Column(
                   children: [
-                    pw.Image(
-                      head,
-                      width: 100,
-                    ),
-                    pw.Text(
-                      'Department Head',
-                    ),
+                    pw.Image(head, width: 100),
+                    pw.Text('Department Head'),
                   ],
                 ),
 
                 pw.Column(
                   children: [
-                    pw.Image(
-                      registrar,
-                      width: 100,
-                    ),
-                    pw.Text(
-                      'Registrar',
-                    ),
+                    pw.Image(registrar, width: 100),
+                    pw.Text('Registrar'),
                   ],
                 ),
 
                 pw.Column(
                   children: [
-                    pw.Image(
-                      seal,
-                      width: 80,
-                    ),
-                    pw.Text(
-                      'Official Seal',
-                    ),
+                    pw.Image(seal, width: 80),
+                    pw.Text('Official Seal'),
                   ],
                 ),
               ],
@@ -264,85 +224,63 @@ class PdfService {
 
       final bytes = await pdf.save();
 
-      final base64Data =
-          base64Encode(bytes);
+      if (kIsWeb) {
+        final base64Data = base64Encode(bytes);
 
-      final anchor = html.AnchorElement(
-        href:
-            'data:application/pdf;base64,$base64Data',
-      )
-        ..download =
-            '${type}_${app['id']}.pdf'
-        ..target = '_blank';
+        final anchor =
+            html.AnchorElement(href: 'data:application/pdf;base64,$base64Data')
+              ..download = '${type}_${app['id']}.pdf'
+              ..target = '_blank';
 
-      anchor.click();
+        anchor.click();
+      } else {
+        await _saveAndOpenPdf(bytes, '${type}_${app['id']}.pdf');
+      }
     } catch (e) {
       print('PDF ERROR: $e');
     }
   }
 
-  static List<pw.Widget> _buildApplicationFields(
-    Map<String, dynamic> app,
-  ) {
-    final type =
-        (app['type'] ?? '').toString();
+  static List<pw.Widget> _buildApplicationFields(Map<String, dynamic> app) {
+    final type = (app['type'] ?? '').toString();
 
     if (type == 'Gallery') {
       return [
-        pw.Text(
-            'Event Title : ${app['event_title'] ?? '-'}'),
-        pw.Text(
-            'Description : ${app['description'] ?? '-'}'),
-        pw.Text(
-            'Event Date : ${app['event_date'] ?? '-'}'),
+        pw.Text('Event Title : ${app['event_title'] ?? '-'}'),
+        pw.Text('Description : ${app['description'] ?? '-'}'),
+        pw.Text('Event Date : ${app['event_date'] ?? '-'}'),
       ];
     }
 
     if (type == 'Bus') {
       return [
-        pw.Text(
-            'Event : ${app['event'] ?? '-'}'),
-        pw.Text(
-            'Route : ${app['route'] ?? '-'}'),
-        pw.Text(
-            'Pickup Point : ${app['pickup_point'] ?? '-'}'),
-        pw.Text(
-            'Travel Date : ${app['travel_date'] ?? '-'}'),
-        pw.Text(
-            'Seat Count : ${app['seat_count'] ?? '-'}'),
-        pw.Text(
-            'Purpose : ${app['purpose'] ?? '-'}'),
+        pw.Text('Event : ${app['event'] ?? '-'}'),
+        pw.Text('Route : ${app['route'] ?? '-'}'),
+        pw.Text('Pickup Point : ${app['pickup_point'] ?? '-'}'),
+        pw.Text('Travel Date : ${app['travel_date'] ?? '-'}'),
+        pw.Text('Seat Count : ${app['seat_count'] ?? '-'}'),
+        pw.Text('Purpose : ${app['purpose'] ?? '-'}'),
       ];
     }
 
     if (type == 'Exam') {
       return [
-        pw.Text(
-            'Course Code : ${app['course_code'] ?? '-'}'),
-        pw.Text(
-            'Course Title : ${app['course_title'] ?? '-'}'),
-        pw.Text(
-            'Missed Exam Date : ${app['missed_exam_date'] ?? '-'}'),
-        pw.Text(
-            'Reason : ${app['reason'] ?? '-'}'),
+        pw.Text('Course Code : ${app['course_code'] ?? '-'}'),
+        pw.Text('Course Title : ${app['course_title'] ?? '-'}'),
+        pw.Text('Missed Exam Date : ${app['missed_exam_date'] ?? '-'}'),
+        pw.Text('Reason : ${app['reason'] ?? '-'}'),
       ];
     }
 
     if (type == 'Payment') {
       return [
-        pw.Text(
-            'Total Fee : ${app['total_fee'] ?? '-'}'),
-        pw.Text(
-            'Paid Amount : ${app['paid_amount'] ?? '-'}'),
-        pw.Text(
-            'Requested Amount : ${app['requested_amount'] ?? '-'}'),
-        pw.Text(
-            'Reason : ${app['reason'] ?? '-'}'),
+        pw.Text('Total Fee : ${app['total_fee'] ?? '-'}'),
+        pw.Text('Paid Amount : ${app['paid_amount'] ?? '-'}'),
+        pw.Text('Requested Amount : ${app['requested_amount'] ?? '-'}'),
+        pw.Text('Reason : ${app['reason'] ?? '-'}'),
       ];
     }
 
-    return [
-      pw.Text('No Details Found'),
-    ];
+    return [pw.Text('No Details Found')];
   }
 }

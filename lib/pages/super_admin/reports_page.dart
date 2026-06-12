@@ -74,9 +74,8 @@ class _ReportsPageState extends State<ReportsPage> {
     });
 
     try {
-      ////////////////////////////////////////////////////////////
       /// USERS
-      ////////////////////////////////////////////////////////////
+  
 
       final users = await SupabaseConfig.client.from('profiles').select();
 
