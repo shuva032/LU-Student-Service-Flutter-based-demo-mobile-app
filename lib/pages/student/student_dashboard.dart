@@ -7,6 +7,7 @@ import 'package:luss/pages/all_applications/makeup_exam.dart';
 import 'package:luss/pages/all_applications/partial_payment.dart';
 import 'package:luss/pages/all_applications/bus_booking.dart';
 import 'package:luss/pages/student/student_applications_page.dart';
+import 'package:luss/pages/student/student_profile_page.dart';
 
 class StudentDashboardPage extends StatefulWidget {
   const StudentDashboardPage({super.key});
@@ -200,54 +201,81 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(15),
-                boxShadow: const [
-                  BoxShadow(color: Colors.black12, blurRadius: 5),
-                ],
+            InkWell(
+  borderRadius: BorderRadius.circular(15),
+  onTap: () async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ProfilePage(),
+      ),
+    );
+
+    if (result == true) {
+      loadUser();
+    }
+  },
+  child: Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(15),
+      boxShadow: const [
+        BoxShadow(color: Colors.black12, blurRadius: 5),
+      ],
+    ),
+    child: Row(
+      children: [
+        const CircleAvatar(
+          radius: 30,
+          backgroundColor: Color(0xFFE8D9FF),
+          child: Icon(
+            Icons.person,
+            size: 30,
+            color: Colors.deepPurple,
+          ),
+        ),
+
+        const SizedBox(width: 16),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Name: $userName",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              child: Row(
+
+              const SizedBox(height: 8),
+
+              Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Color(0xFFE8D9FF),
-                    child: Icon(
-                      Icons.person,
-                      size: 30,
-                      color: Colors.deepPurple,
+                  const Icon(Icons.email, size: 16),
+                  const SizedBox(width: 6),
+
+                  Expanded(
+                    child: Text(
+                      SupabaseConfig.client.auth.currentUser?.email ?? '',
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Name: $userName",
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Icon(Icons.email, size: 16),
-                          const SizedBox(width: 6),
-                          Text(
-                            SupabaseConfig.client.auth.currentUser?.email ?? '',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
                 ],
               ),
-            ),
+            ],
+          ),
+        ),
 
+        const Icon(
+          Icons.edit,
+          color: Colors.teal,
+        ),
+      ],
+    ),
+  ),
+),
             const SizedBox(height: 20),
             //           Center(
             //             child: const Text(
