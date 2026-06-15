@@ -262,6 +262,7 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
       backgroundColor: const Color(0xFFF4F6FA),
 
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.teal,
         elevation: 0,
         title: const Text(

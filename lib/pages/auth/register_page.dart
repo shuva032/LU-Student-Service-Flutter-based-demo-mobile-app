@@ -24,7 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
   );
 
   ////////////////////////////////////////////////////////////
-  /// 🔐 REGISTER FUNCTION (UNCHANGED)
+  ///  REGISTER FUNCTION (UNCHANGED)
   ////////////////////////////////////////////////////////////
   Future<void> register() async {
     if (!_formKey.currentState!.validate()) return;
@@ -88,7 +88,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   ////////////////////////////////////////////////////////////
-  /// 🎨 UI
+  ///  UI
   ////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {

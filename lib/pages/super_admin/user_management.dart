@@ -33,7 +33,9 @@ class _UserManagementPageState extends State<UserManagementPage> {
           .neq('role', 'super_admin')
           .order('created_at', ascending: false);
 
-      users = List<Map<String, dynamic>>.from(response);
+      users = List<Map<String, dynamic>>.from(
+        response,
+      ); //type casting or type conversion avoid runtime error
     } catch (e) {
       debugPrint("LOAD USERS ERROR: $e");
 
@@ -111,7 +113,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
 
-            onPressed: () async {
+            onPressed: () async { // anonymous fuction
               Navigator.pop(context);
 
               await deleteUser(userId);
@@ -142,6 +144,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
         //   alignment: Alignment.centerRight,
         //   child: Text("User Management"),
         // ),
+        automaticallyImplyLeading: true,
         title: Text("User Management"),
 
         //centerTitle: false,
@@ -268,6 +271,7 @@ class _UserManagementPageState extends State<UserManagementPage> {
                             Expanded(
                               child: Text(
                                 "Created: ${safeText(user['created_at'])}",
+                                //textAlign:TextAlign.left ,
                               ),
                             ),
                           ],

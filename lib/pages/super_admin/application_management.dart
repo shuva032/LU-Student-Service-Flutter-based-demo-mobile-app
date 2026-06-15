@@ -24,7 +24,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
   }
 
   String _text(dynamic value) {
-    final v = value?.toString().trim();
+    final v = value?.toString().trim();//null safe operator
     if (v == null || v.isEmpty) return '-';
     return v;
   }
@@ -33,7 +33,7 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
     final response = await SupabaseConfig.client
         .from('gallery_bookings')
         .select()
-        .order('created_at', ascending: false);
+        .order('created_at', ascending: false); //Shows latest records first.
 
     final list = (response as List)
         .map((e) => Map<String, dynamic>.from(e as Map))
@@ -70,7 +70,9 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
         .toList();
 
     return list
-        .map((row) => {...row, 'type': 'Exam', 'table': 'makeup_exams'})
+        .map(
+          (row) => {...row, 'type': 'Exam', 'table': 'makeup_exams'},
+        ) //spread operator copy all k-v pairs
         .toList();
   }
 
@@ -108,11 +110,17 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
         fetchPaymentApplications(),
       ]);
 
-      final allApps = results.expand((e) => e).toList();
+      final allApps = results
+          .expand((e) => e)
+          .toList(); //Combines all application lists into one list.
 
       applications = allApps.where((app) {
-        final deptStatus = _text(app['dept_status']).toLowerCase();
-        final superAdminStatus = _text(app['super_admin_status']).toLowerCase();
+        final deptStatus = _text(
+          app['dept_status'],
+        ).toLowerCase(); //safely handle null values and convert the data into a valid string before processing.
+        final superAdminStatus = _text(
+          app['super_admin_status'],
+        ).toLowerCase(); //make comparison case-insensitive.
         final type = _text(app['type']);
 
         final typeMatch = selectedType == 'All' || selectedType == type;
@@ -137,7 +145,8 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
   Future<void> updateStatus(Map<String, dynamic> app, String status) async {
     final table = _text(app['table']);
 
-    if (table.isEmpty || table == '-') return;
+    if (table.isEmpty || table == '-')
+      return; //prevent database operations with an invalid table name.
 
     try {
       await SupabaseConfig.client
@@ -181,8 +190,9 @@ class _ApplicationManagementPageState extends State<ApplicationManagementPage> {
     return Chip(
       label: Text("$label: $value"),
       backgroundColor: color.withOpacity(0.12),
+      //color.withValues(alpha: 0.12)
       labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-      side: BorderSide(color: color.withOpacity(0.25)),
+      side: BorderSide(color: color.withValues(alpha: 0.25)),
     );
   }
 

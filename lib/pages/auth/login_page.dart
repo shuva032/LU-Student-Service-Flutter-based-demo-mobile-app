@@ -86,7 +86,7 @@ class _LoginState extends State<LoginPage> {
   }
 
   
-  /// 🎨 UI STARTS HERE
+  /// UI STARTS HERE
  
   @override
   Widget build(BuildContext context) {
