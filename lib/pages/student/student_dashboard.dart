@@ -189,6 +189,24 @@ class _StudentDashboardPageState extends State<StudentDashboardPage> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.white),
+            onPressed: () async {
+              setState(() => isLoading = true);
+
+              await initLoad();
+
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Dashboard refreshed"),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              }
+            },
+          ),
+
+          IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: logout,
           ),

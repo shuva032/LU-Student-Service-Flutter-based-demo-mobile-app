@@ -15,10 +15,10 @@ class PdfService {
       'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/leading-university-logo.png';
 
   static const registrarUrl =
-      'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/register.png';
+      'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/register%20(1).png';
 
   static const headUrl =
-      'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/cse_head.png';
+      'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/head.png';
 
   static const sealUrl =
       'https://bqmyocflmrtqzjkbomei.supabase.co/storage/v1/object/public/app-assets/seal.png';
