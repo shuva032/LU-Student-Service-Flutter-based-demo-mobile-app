@@ -9,7 +9,7 @@ class BusBookingPage extends StatefulWidget {
 }
 
 class _BusBookingPageState extends State<BusBookingPage> {
-  final _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>(); //check validation
 
   final nameController = TextEditingController();
   final idController = TextEditingController();
@@ -59,7 +59,7 @@ class _BusBookingPageState extends State<BusBookingPage> {
       lastDate: DateTime(2030),
     );
 
-    if (picked != null) {
+    if (picked != null) {      //check weather user picked the date or not
       setState(() {
         travelDate = picked;
       });
@@ -175,7 +175,7 @@ class _BusBookingPageState extends State<BusBookingPage> {
                     "Event",
                     events,
                     selectedEvent,
-                    (v) => setState(() => selectedEvent = v!),
+                    (v) => setState(() => selectedEvent = v!), //store value and refresh
                   ),
                   _dropdown(
                     "Route",

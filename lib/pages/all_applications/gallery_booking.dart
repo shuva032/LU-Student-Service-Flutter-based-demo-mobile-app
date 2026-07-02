@@ -186,7 +186,7 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            selectedDate == null
+                            selectedDate == null   //check weather date is selected or not
                                 ? "Select Date"
                                 : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
                           ),
@@ -202,7 +202,7 @@ class _GalleryBookingPageState extends State<GalleryBookingPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: loading ? null : _submitApplication,
+                      onPressed: loading ? null : _submitApplication,    //if loading true button disable to reduce multiple submission
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromARGB(219, 9, 124, 113),
                       ),

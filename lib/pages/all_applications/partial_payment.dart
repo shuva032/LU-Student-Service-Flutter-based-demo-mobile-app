@@ -38,7 +38,7 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
   }
 
   /// 🚀 SUBMIT TO SUPABASE (SAFE VERSION)
-  Future<void> _submitApplication() async {
+  Future<void> _submitApplication() async {              //data save on form database(En)
     if (!_formKey.currentState!.validate()) return;
 
     final total = double.tryParse(totalFeeController.text);
@@ -91,7 +91,7 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
         /// 🔥 APPROVAL FLOW
         'dept_status': 'pending',
         'super_admin_status': 'pending',
-        'created_at': DateTime.now().toIso8601String(),
+        'created_at': DateTime.now().toIso8601String(), //save time while submitting application
       });
 
       setState(() {
@@ -144,7 +144,7 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {  //current state of the page
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
 
@@ -183,7 +183,7 @@ class _PartialPaymentPageState extends State<PartialPaymentPage> {
 
                   const SizedBox(height: 15),
 
-                  _field("Full Name", nameController),
+                  _field("Full Name", nameController),//abstraction used here to hide complex code
                   _field("Student ID", idController),
                   _field("Department", departmentController),
                   _field("Semester", semesterController),

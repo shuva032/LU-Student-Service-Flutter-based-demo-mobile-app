@@ -6,10 +6,10 @@ class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
 
   @override
-  State<AdminDashboardPage> createState() => _AdminDashboardPageState();
+  State<AdminDashboardPage> createState() => _AdminDashboardPageState(); //method createstate call and state change UI
 }
 
-class _AdminDashboardPageState extends State<AdminDashboardPage> {
+class _AdminDashboardPageState extends State<AdminDashboardPage> {   //parent class state features extend
   bool loading = true;
   String? errorMessage;
 
@@ -27,12 +27,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int rejected = 0;
 
   @override
-  void initState() {
+  void initState() {     //screen data load
     super.initState();
     loadData();
   }
 
-  String safeText(dynamic value) {
+  String safeText(dynamic value) {          //reduce space
     if (value == null) return '-';
     final text = value.toString().trim();
     return text.isEmpty ? '-' : text;
@@ -46,10 +46,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         .from(tableName)
         .select()
         .eq('department', department)
-        .order('created_at', ascending: false);
+        .order('created_at', ascending: false); //show latest application
 
     final list = (response as List)
-        .map((e) => Map<String, dynamic>.from(e as Map))
+        .map((e) => Map<String, dynamic>.from(e as Map))   //convert row to map then tolist
         .toList();
 
     return list
@@ -57,9 +57,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         .toList();
   }
 
-  Future<void> loadData() async {
-    if (mounted) {
-      setState(() {
+  Future<void> loadData() async {     //wait for data to load
+    if (mounted) {               //screen present or not
+      setState(() {                //UI update
         loading = true;
         errorMessage = null;
       });
@@ -81,7 +81,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         throw Exception('Profile not found');
       }
 
-      name = safeText(profile['name']);
+      name = safeText(profile['name']);//safeText handles nulls
       role = safeText(profile['role']);
       department = safeText(profile['department']);
 
@@ -94,14 +94,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         return;
       }
 
-      final results = await Future.wait([
+      final results = await Future.wait([         //run multiiple asynchronus task
         _fetchTable('gallery_bookings', 'Gallery'),
         _fetchTable('bus_bookings', 'Bus'),
         _fetchTable('makeup_exams', 'Exam'),
         _fetchTable('partial_payments', 'Payment'),
       ]);
 
-      final allApps = results.expand((e) => e).toList();
+      final allApps = results.expand((e) => e).toList();//expand() flattens them into one single list containing all applications from all four tables.
 
       applications = allApps.where((app) {
         final deptStatus = safeText(app['dept_status']).toLowerCase();
@@ -121,56 +121,60 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           .where((e) => safeText(e['dept_status']).toLowerCase() == 'rejected')
           .length;
     } catch (e) {
-      debugPrint("ADMIN DASHBOARD ERROR: $e");
+      debugPrint("ADMIN DASHBOARD ERROR: $e");//throw an error
       errorMessage = e.toString();
       applications = [];
     }
 
     if (mounted) {
       setState(() {
-        loading = false;
+        loading = false;//
       });
     }
   }
 
+//Update mehtod
+
   Future<void> updateStatus(Map<String, dynamic> app, String status) async {
-    final table = safeText(app['table']);
+    final table = safeText(app['table']);//check which table the application belong if nothing then return dash
 
     if (table == '-') return;
 
     try {
       await SupabaseConfig.client
           .from(table)
-          .update({'dept_status': status})
+          .update({'dept_status': status})//updated dept statue it will show approved or rejected
           .eq('id', app['id']);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Application $status successfully")),
+        SnackBar(content: Text("Application $status successfully")),//niche snackbar e pop up hobe data reload hobe
       );
 
       await loadData();
     } catch (e) {
       debugPrint("UPDATE STATUS ERROR: $e");
-      ScaffoldMessenger.of(
+      ScaffoldMessenger.of(                       //current screen access
         context,
       ).showSnackBar(SnackBar(content: Text("Failed to update status: $e")));
     }
   }
+
+  //Logout method
 
   Future<void> logout() async {
     await SupabaseConfig.client.auth.signOut();
 
     if (!mounted) return;
 
-    Navigator.pushAndRemoveUntil(
+    Navigator.pushAndRemoveUntil(            //user cannot press the back button after logout
       context,
       MaterialPageRoute(builder: (_) => const LoginPage()),
       (route) => false,
     );
   }
 
-  Widget _statCard(String title, int value, Color color) {
-    return Expanded(
+  Widget _statCard(String title, int value, Color color) {           //reuseable widget for card 
+    return Expanded(                                                //Expanded makes the card take equal width when placed in a Row. 
       child: Card(
         elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -214,11 +218,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     );
   }
 
-  Widget _buildCard(Map<String, dynamic> app) {
+  Widget _buildCard(Map<String, dynamic> app) { //buildcard application er jonno ui card create kore app parameter e supabase teke asha application store hoy
     final type = safeText(app['type']);
-    final deptStatus = safeText(app['dept_status']);
+    final deptStatus = safeText(app['dept_status']);//safetext return empty string not reduce app crash
     final superStatus = safeText(app['super_admin_status']);
-    final nameValue = safeText(app['name']);
+    final nameValue = safeText(app['name']);//variable value can't change after applying final
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),

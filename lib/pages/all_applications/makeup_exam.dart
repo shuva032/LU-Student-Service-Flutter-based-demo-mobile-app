@@ -10,10 +10,11 @@ class MakeupExamPage extends StatefulWidget {
 
 class _MakeupExamPageState extends State<MakeupExamPage> {
   final _formKey = GlobalKey<FormState>();
-
   String name = "";
   String department = "";
 
+  final nameController = TextEditingController();
+  final departmentController = TextEditingController();
   final idController = TextEditingController();
   final semesterController = TextEditingController();
   final courseCodeController = TextEditingController();
@@ -43,8 +44,8 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
           .eq('id', user.id)
           .single();
 
-      name = data['name'] ?? '';
-      department = (data['department'] ?? '').toString();
+      nameController.text = data['name'] ?? '';
+      departmentController.text = (data['department'] ?? '').toString();
     } catch (e) {
       _showError("Failed to load profile");
     }
@@ -83,9 +84,9 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
 
       final payload = {
         'user_id': user.id,
-        'name': name,
+        'name': nameController.text.trim(),
         'student_id': idController.text.trim(),
-        'department': department,
+        'department': departmentController.text.trim(),
 
         'semester': semesterController.text.trim(),
         'course_code': courseCodeController.text.trim(),
@@ -132,6 +133,8 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
 
   @override
   void dispose() {
+    nameController.dispose();
+    departmentController.dispose();
     idController.dispose();
     semesterController.dispose();
     courseCodeController.dispose();
@@ -173,8 +176,9 @@ class _MakeupExamPageState extends State<MakeupExamPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-                  Text("Name: $name"),
-                  Text("Department: $department"),
+
+                  _field("Name", nameController),
+                  _field("Department", departmentController),
 
                   const SizedBox(height: 20),
 
